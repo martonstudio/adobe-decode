@@ -6,6 +6,8 @@ Python 3, standard library only. All tools are in `tools/`; editing tools write 
 - `fxcodec.py`: read and write audio-effect values, clip Level and keyframes, track fader/effects/balance, channel map, strip effects, Enhance Speech. `python3 tools/fxcodec.py list|set|add|level|keys|fader|track-fx|balance|enhance|chanmap|strip IN.prproj [OUT.prproj] ...` (`add`, `track-fx`, `enhance` need template projects that are not included; pass `--template`).
 - `prproj_edit.py`: list sequences, tracks and clips; move or trim a clip; add or remove audio fades; self-check an output. `python3 tools/prproj_edit.py list|move|trim|fade-add|fade-remove|check IN [OUT] ...`
 - `prproj_fx.py`: add an effect cut from a Premiere-saved project to clips, driven by a JSON plan. `python3 tools/prproj_fx.py IN OUT --plan plan.json`; `python3 tools/prproj_fx.py cut SRC FILTER_MATCH_NAME NAME` builds a template.
+- `prproj_compare.py`: what changed between two saves, object by object, immune to Premiere's ObjectID renumbering. `python3 tools/prproj_compare.py BEFORE.prproj AFTER.prproj [--ignore-view] [--class NAME] [--full]`
+- `ppro_mcp.py`: call the premiere-pro-mcp server from the shell to make Premiere do something and save (reference projects for `prproj_compare.py`); needs Premiere open with that server's connector panel. `python3 tools/ppro_mcp.py tools OUT.json | call TOOL '{...}' | run STEPS.json`
 - `refcheck2.py`: count objects, duplicate ids, dangling references and hashes without a carrier. `python3 tools/refcheck2.py IN.prproj`
 - `refcheck.py`: dangling-reference count on a decompressed XML file. `python3 tools/refcheck.py IN.xml`
 - `index.py`: object counts by tag and the list of sequences (decompressed XML). `python3 tools/index.py IN.xml`

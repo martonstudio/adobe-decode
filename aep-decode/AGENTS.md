@@ -7,6 +7,8 @@ Every claim below is marked:
 - **[verified]** — run on macOS on 2026-11-17 with `uv` 0.12.5 and After Effects 2026, on a small test project (26.0) and on a real production project (419 comps, 270 effects, 13 text layers) saved by After Effects 2025, 2026 and 2027. For edits, "verified" means: saved, re-read, and then rendered by `aerender`, which has to open the file in After Effects to render it.
 - **[unverified]** — from documentation or memory, not run here.
 
+`py_aep` version: everything was first proven on 0.17.0. On 2026-11-26 the pin moved to 0.20.0, and these were run again on it (new project, saved, re-read, rendered by After Effects 2026): every line of "Verified edits", adding effects with and without the effects seed, PNG import and replace (also rendered by 2027), and editing a file saved by 2027. Anything else marked verified was proven on 0.17.0 and not run again.
+
 Nothing in this file has been run on Windows. Every Windows line is **[unverified]**.
 
 ## Guardrails
@@ -36,13 +38,12 @@ Nothing in this file has been run on Windows. Every Windows line is **[unverifie
 
 ## Setup
 
-You need `uv` and `git`. `uv` fetches Python and `py_aep` on first run; `git` is needed because `py_aep` is pinned to a commit.
+You need `uv`. It fetches Python and `py_aep` (version 0.20.0, from PyPI) on first run.
 
 macOS:
 
 ```sh
 uv --version                                        # [verified]
-git --version                                       # [verified]
 curl -LsSf https://astral.sh/uv/install.sh | sh     # [unverified] only if uv is missing
 ```
 
@@ -50,9 +51,7 @@ Windows (PowerShell), all **[unverified]**:
 
 ```powershell
 uv --version
-git --version
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-winget install Git.Git
 ```
 
 There is no separate install step for `py_aep`. Put this header at the top of every script and run it with `uv run script.py` **[verified]**:
@@ -60,7 +59,7 @@ There is no separate install step for `py_aep`. Put this header at the top of ev
 ```python
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["py-aep @ git+https://github.com/forticheprod/aep_parser@e12a451c35bacd3f34a080090265f9370e66162b"]
+# dependencies = ["py-aep==0.20.0"]
 # ///
 ```
 
@@ -83,7 +82,7 @@ Save as `inspect_aep.py` **[verified]**:
 ```python
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["py-aep @ git+https://github.com/forticheprod/aep_parser@e12a451c35bacd3f34a080090265f9370e66162b"]
+# dependencies = ["py-aep==0.20.0"]
 # ///
 """Usage: uv run inspect_aep.py <file.aep> [comp name]"""
 import collections, sys
@@ -125,7 +124,7 @@ Every edit script has this shape **[verified]**. Put the edits between the two m
 ```python
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["py-aep @ git+https://github.com/forticheprod/aep_parser@e12a451c35bacd3f34a080090265f9370e66162b"]
+# dependencies = ["py-aep==0.20.0"]
 # ///
 import os, re, sys
 import py_aep
@@ -208,34 +207,39 @@ for tl in comp.text_layers:                                  # change many text 
 # Effects
 for fx in list(layer.effects.properties):                    # ASK FIRST. remove effects from a layer
     print(fx.match_name); fx.remove()
-effects_seed.load_seed(int(app.version.split(".")[0]) + 2000)   # once per script; see "Adding any effect" below
-if layer.effects.can_add_property("ADBE Gaussian Blur 2"):   # True for any effect in the seed, or already used in the project
+if layer.effects.can_add_property("ADBE Gaussian Blur 2"):   # True for the 344 effects that come with After Effects; see "Adding any effect" below
     blur = layer.effects.add_property("ADBE Gaussian Blur 2")
     next(p for p in blur.properties if p.match_name == "ADBE Gaussian Blur 2-0001").value = 25.0   # blurriness
 ```
 
-### Adding any effect (effects seed)
+### Adding any effect
 
-`py_aep` can only add an effect whose full definition it can find. A project holds definitions only for effects it already uses. The folder `effects_seed/` holds one project per After Effects version with every installed effect applied once (`AllEffects_AE2024.aep` ... `AllEffects_AE2027.aep`), and `tools/effects_seed.py` copies those definitions into `py_aep` so `add_property` works for any of them. **[verified]**
+`py_aep` 0.20.0 adds any of the 344 effects that come with After Effects, by match name or by the name shown in the interface, also in a project that never used them. No seed is needed. **[verified]** on a new project: Invert, Tint and Gaussian Blur rendered by After Effects 2026 and 2027; Fill, Curves and Levels added and re-read only.
+
+- It refuses an effect newer than the file's After Effects version (Unmult in a file older than 2026). **[unverified]**, from `py_aep`'s notes.
+- A new effect starts from After Effects 2026's defaults whatever the file's version: Gaussian Blur's Blurriness starts at 25, where 2024 started it at 0. Set the values you need. **[unverified]**, from `py_aep`'s notes.
+
+Effects `py_aep` does not ship can be added only if the project already uses them. The effects seed closes that gap for the rest of what a standard install lists: the Cycore effects (`CC ...`, `CS ...`), Keylight, Cryptomatte, EXtractoR, IDentifier, the Mocha effects and the pseudo effects behind text and shape presets, 97 to 113 effects depending on the year. The folder `effects_seed/` holds one project per After Effects version with every installed effect applied once (`AllEffects_AE2024.aep` ... `AllEffects_AE2027.aep`), and `tools/effects_seed.py` makes their definitions available to the project you are editing:
 
 ```python
 import sys
 sys.path.insert(0, "/path/to/adobe-decode/aep-decode/tools")     # this repo's tools folder
 import effects_seed
-effects_seed.load_seed(2026)                          # the seed matching the file's version: 24.x -> 2024, ... 27.x -> 2027
+effects_seed.load_seed(project, 2026)                 # the seed matching the file's version: 24.x -> 2024, ... 27.x -> 2027
+layer.effects.add_property("CC Toner")
 ```
 
-- Use the seed whose year matches the file. Seeds from other years also work (2024 into 2025, 2026 and 2027 files; 2027 into 2025 and 2026 files), but they bring that year's defaults: Gaussian Blur's Blurriness defaults to 0 in the 2024 seed and 25 from 2025 on.
-- What each effect's parameters are called, their types, defaults, ranges and dropdown options: `effects_seed/effects_AE<year>.json`. What changed between versions: `effects_seed/effects_diff.md`.
-- Proven by adding Gaussian Blur, Fill, Invert and Tint, setting a value, saving, re-reading and checking the rendered picture, in a 2024, 2025, 2026 and 2027 file each (2025 checked with a frame saved by After Effects 2025 itself, because its `aerender` does not start on the test machine). The other ~440 effects have not each been rendered: tell the designer which effects you added and ask them to look. Effects that store extra data (Curves, Levels) are the most likely to need care.
-- Not in any seed: Cineware (needs Cinema 4D), Apply Color LUT, Basic Text, Path Text and Numbers (they open a dialog when applied; Apply Color LUT is in the 2024 seed only). Dropdown Control is not in the seeds; `py_aep` creates it itself.
-- A new After Effects version needs a new seed, and making one needs After Effects: "That can't be done without After Effects" until someone makes one.
+- `load_seed(project, year)` adds only what `py_aep` does not ship and the project does not already hold, and returns how many (2024: 97, 2025: 101, 2026: 105, 2027: 113, into a new project). **[verified]** CC Toner rendered by After Effects 2026 and 2027, CC Page Turn by 2026.
+- What each effect's parameters are called, their types, defaults, ranges and dropdown options: `effects_seed/effects_AE<year>.json` (all ~440 effects of that year, shipped by `py_aep` or not). What changed between versions: `effects_seed/effects_diff.md`.
+- Most effects have not each been rendered: tell the designer which effects you added and ask them to look. Effects that store extra data (Curves, Levels) are the most likely to need care.
+- Not addable at all: Cineware (needs Cinema 4D) and third-party plugins the project does not already use.
+- A new After Effects version needs a new seed for the effects `py_aep` does not ship, and making one needs After Effects: "That can't be done without After Effects" until someone makes one.
 
 Notes, all **[verified]**:
 
 - Transform match names: `ADBE Anchor Point`, `ADBE Position`, `ADBE Scale`, `ADBE Opacity`, `ADBE Rotate Z` (2D rotation), `ADBE Rotate X`, `ADBE Rotate Y`, `ADBE Orientation`. Position, scale and anchor point take `[x, y, z]`, also on 2D layers. Opacity and scale are percent.
 - On a property that has keyframes, use `set_value_at_time`, not `.value`.
-- Without the effects seed, an effect can be added only if the same effect is already used somewhere in that project; with it, any effect in the seed can be added (see "Adding any effect"). `can_add_property` tells you. Effect parameters are addressed by match name, the effect's match name plus a number (`-0001`, `-0002`, ...); print them, or look them up in `effects_seed/effects_AE<year>.json`.
+- `can_add_property` tells you whether an effect can be added (see "Adding any effect"). Effect parameters are addressed by match name, the effect's match name plus a number (`-0001`, `-0002`, ...); print them, or look them up in `effects_seed/effects_AE<year>.json`.
 - Effect removal was saved, re-read and rendered without error in 2025, 2026 and 2027 files; the difference in the picture was too subtle to confirm by eye, so look at the result.
 - Changing text does not resize or reposition anything. Longer copy can overlap its neighbours; say so.
 - Many comps can share one name (the production project has 12 called the same). Find the one you mean by where it sits or what it contains, and address it by `comp.id`, not by name.
@@ -245,29 +249,23 @@ Notes, all **[verified]**:
 
 ### PNG footage (import and replace)
 
-`py_aep` (pin e12a451) writes an empty `opti` chunk for a single PNG and leaves the bits-per-pixel and file-size fields of `sspc` at 0. AE 2027 crashes on render (`aerendercore` in `PNGIOp_UpdateHeaderFromPNGInfo`, the log stops after the output settings), and once that is fixed, alpha renders as a black box. `tools/fix_png.py` writes the `png!` header and those fields the way AE does. Call it after every PNG `import_file` and every `item.replace(path)` to a PNG:
+`project.import_file(ImportOptions("/abs/path/art.png"))` and `item.replace("/abs/path/other.png")` need nothing extra on `py_aep` 0.20.0. **[verified]** 8-bit RGBA PNGs: imported, replaced with another PNG and replaced with the same file, rendered by After Effects 2026 and 2027 with correct alpha. Unverified: 16-bit, greyscale and palette PNGs; PNG sequences.
 
-```python
-from fix_png import fix_png_item          # tools/ on sys.path
-item = project.import_file(ImportOptions("/abs/path/art.png"))
-fix_png_item(item)
-```
-
-The same change as a patch to py_aep itself: `tools/py_aep_png_opti.patch` (`patch -p1` from the py_aep repo root at e12a451). **[verified]** AE 2027: RGBA and RGB PNGs render with correct alpha after import, replace with another PNG and replace with the same file; without the fix all of them crash (a commercial job, 2026-11-26). Unverified: 16-bit, greyscale and palette PNGs; AE 2025/2026; PNG sequences (left as before).
+On `py_aep` 0.17.0 the same import crashed After Effects 2027 on render, and `tools/fix_png.py` repaired it. The tool is kept for scripts still on 0.17.0 (the psd-decode builder) and does nothing on 0.20.0.
 
 ### Building comps from a designer PSD
 
 A designer PSD (artboards, smart objects) becomes a folder per artboard: the reference frame Photoshop rendered, one PNG per raster layer, and `layers.json` holding every vector path, text setting and placement in document pixels. A comp is then built from that folder: vectors become shape layers, text stays editable, images are PNG footage. The protocol, tools and what's verified are in psd-decode (`../psd-decode/`, tools in `../psd-decode/tools/`; `github.com/martonstudio/adobe-decode`); working rules in `../photoshop.md`.
 
-What this repo supplies to that build: shape layers from Bezier data (`Shape(vertices, in_tangents, out_tangents, closed)` plus a Fill whose `ADBE Vector Fill Rule` is 1 nonzero / 2 even-odd), text layers (`add_text`, `add_box_text` with `box_text_pos`), and PNG footage through `tools/fix_png.py`. **[verified]** AE 2027, a commercial job's end frame: every area within 1 px of Photoshop's frame, checked on a lossless TIFF render.
+What this repo supplies to that build: shape layers from Bezier data (`Shape(vertices, in_tangents, out_tangents, closed)` plus a Fill whose `ADBE Vector Fill Rule` is 1 nonzero / 2 even-odd), text layers (`add_text`, `add_box_text` with `box_text_pos`), and PNG footage (through `tools/fix_png.py` while that builder is on `py_aep` 0.17.0). **[verified]** AE 2027, a commercial job's end frame: every area within 1 px of Photoshop's frame, checked on a lossless TIFF render.
 
 ### Effects that point at a layer
 
 Some effects store a layer id in a parameter: a visible one (CC Page Turn's Back Page, a layer dropdown) or a hidden one (CC Page Turn links to its own layer in its first, hidden parameter `-0000`). These are ordinary parameters, listed in the effect's `parT` definitions; there is no opaque plugin data.
 
-- `add_property` copies the definition, including the stored layer id. In any comp that does not hold that layer, After Effects 2026 stops the render with "Can't find layer ID=N in composition". **[verified]**
-- `layer.copy_to_comp(comp)` of a layer that already carries the effect, then `replace_source(item)` on the copy, renders correctly, also after the original comp and layer are deleted. **[verified, After Effects 2026, CC Page Turn]**
-- Writing the layer id with `py_aep` (py_aep reads CC Page Turn's Back Page as 1 when it stores 778): untested.
+- On `py_aep` 0.20.0, `add_property` points the effect's link to its own layer at the layer it is added to and clears links to any other layer. CC Page Turn added from the effects seed to a layer in a new comp rendered in After Effects 2026 with no "Can't find layer ID" error, and so did a `layer.copy_to_comp(comp)` of that layer. **[verified]** (On 0.17.0 the stored layer id was copied as it was and the render stopped with that error.)
+- `layer.copy_to_comp(comp)` now clears the copy's parent and its effects' links to other layers, like After Effects' own copy; `layer.duplicate()` keeps them. **[unverified]**, from `py_aep`'s notes.
+- Writing a layer id into a layer parameter (CC Page Turn's Back Page, Set Matte's layer) with `py_aep`: untested.
 
 CC Page Turn parameters, by match name `CC Page Turn-00NN`: `08` Controls (1 Classic UI, 2 separator, 3 Top Left, 4 Top Right, 5 Bottom Left, 6 Bottom Right Corner), `01` Fold Position, `02` Fold Direction, `03` Fold Radius, `04` Light Direction, `07` Render, `05` Back Page, `09` Back Opacity, `06` Paper Color. In a corner mode Fold Position is where the corner is dragged to and the fold sits halfway between, so a page that is fully away needs the corner dragged about two frame diagonals. **[verified by render]**
 
@@ -285,11 +283,15 @@ To gather stray footage into a folder next to the project: copy each file (do no
 
 ### Untested here — do it on the copy, check it, tell the designer it is untested
 
-`py_aep` offers these, but they have not been run in this repo: effect parameter values other than the one above, masks, shape layer contents, writing expressions, markers, `project.replace_font(...)`, `project.consolidate_footage()`, `project.import_file(...)`, layer parenting, time remap, adding render queue items.
+`py_aep` offers these, but they have not been run in this repo: effect parameter values other than the one above, masks, shape layer contents, writing expressions, markers, `project.replace_font(...)`, `project.consolidate_footage()`, `project.import_file(...)` of anything but PNG, layer parenting, time remap, adding render queue items.
+
+New in `py_aep` 0.18.0 to 0.20.0, also not run here: reading a Curves effect's curves (`Property.value` on Curves, read-only); importing MXF, MPEG transport streams (`.ts`, `.m2ts`, `.mts`) and Canon `.crw`; layered `.ai` and `.pdf` import as a comp with cropped layers; `layer.source_rect_at_time(...)` on text and shape layers; setting one axis with `position.value[0] = 960`; files saved by After Effects CC 12; `platform="windows"` or `"macos"` on `py_aep.parse` to write paths for the other system.
+
+Changed behaviour to know when moving a script from 0.17.0, from `py_aep`'s notes: `layer.transform.position = [...]` now raises an error (assign `.value`); `py_aep.new(version)` wants the full form `"26.0x67"`; `Application.build_number` is a number; setting `time_span_start` on a render queue item keeps its duration.
 
 ### Not possible
 
-- Adding an effect that is neither in the project nor in the effects seed (third-party plugins, Cineware, the dialog effects listed above): `py_aep` refuses it. **[verified]**
+- Adding an effect that `py_aep` does not ship and that is neither in the project nor in the effects seed (third-party plugins, Cineware): `py_aep` refuses it. **[verified]** on 0.17.0.
 - Seeing what a frame looks like, what an expression evaluates to, or what an effect outputs. Render with `aerender` and look at the result instead.
 - Editing third-party plugin settings.
 - Files saved by versions other than After Effects 2024, 2025, 2026 and 2027.
@@ -320,7 +322,7 @@ ls -d /Applications/Adobe\ After\ Effects*                        # macOS [verif
 ```python
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["py-aep @ git+https://github.com/forticheprod/aep_parser@e12a451c35bacd3f34a080090265f9370e66162b"]
+# dependencies = ["py-aep==0.20.0"]
 # ///
 """Usage: uv run render_copy.py <src.aep> <comp id> <out.aep>"""
 import sys
@@ -410,3 +412,13 @@ Optional check of a render, if `ffprobe` is installed **[verified]**:
 ffprobe -v error -select_streams v:0 -count_frames \
   -show_entries stream=codec_name,width,height,nb_read_frames -of default=nw=1 "/path/to/work/project_v002.mp4"
 ```
+
+## Looking inside the file format
+
+`py_aep` installs three command-line tools, and its repository documents the `.aep` format chunk by chunk (`docs/file_format.md` at `github.com/forticheprod/py-aep`).
+
+- `aep-visualize project.aep`: the project's structure as a tree (also Mermaid, Graphviz or JSON). **[verified]** on 0.20.0.
+- `aep-compare a.aep b.aep`: byte-level differences per chunk (`--filter` narrows to one chunk type, `--context N` shows the bytes around each difference, `--json` for a script). Save a project, change one setting in After Effects, save again, compare: that is how an unknown field is found. **[verified]** that it runs on 0.20.0; the options are from its help text.
+- `aep-validate project.aep reference.json`: checks what `py_aep` reads against values exported from After Effects by script. **[unverified]**
+
+Run one without installing: `uvx --from py-aep==0.20.0 aep-visualize project.aep`. **[verified]**

@@ -1,4 +1,7 @@
-"""Post-import fix for PNG footage items created by py_aep (pin e12a451).
+"""Post-import fix for PNG footage items created by py_aep 0.17.0 (commit e12a451).
+
+Not needed on py_aep 0.20.0 and later, which writes these fields itself: `fix_png_item`
+returns without changing anything there. Kept for scripts still pinned to 0.17.0.
 
 py_aep writes an EMPTY `opti` chunk for a single PNG (file_formats.py: ".png" -> opti "empty")
 and leaves sspc bytes 0x3f-0x41 (bits per pixel, 2 flags) and data_size (0xd0) at zero.
@@ -38,6 +41,8 @@ def fix_png_item(item, *, opti=True, sspc=True):
     src = item.main_source
     path = Path(src._file)
     if path.suffix.lower() != '.png':
+        return
+    if hasattr(src._sspc, 'depth'):     # py_aep 0.20.0+: sspc depth and the png! opti are already written
         return
     w, h, bd, ct = png_header(path)
     if opti:

@@ -1,0 +1,16 @@
+# premiere-decode
+
+Tools and format notes for reading and editing Adobe Premiere Pro `.prproj` files (gzip-compressed XML) without the GUI.
+`AGENTS.md` is the technical reference: hash/blob rules, parameter units, what was verified in Premiere 26.5.3 and what was not.
+Python 3, standard library only. All tools are in `tools/`; editing tools write a NEW file and refuse to overwrite the input.
+- `fxcodec.py`: read and write audio-effect values, clip Level and keyframes, track fader/effects/balance, channel map, strip effects, Enhance Speech. `python3 tools/fxcodec.py list|set|add|level|keys|fader|track-fx|balance|enhance|chanmap|strip IN.prproj [OUT.prproj] ...` (`add`, `track-fx`, `enhance` need template projects that are not included; pass `--template`).
+- `prproj_edit.py`: list sequences, tracks and clips; move or trim a clip; add or remove audio fades; self-check an output. `python3 tools/prproj_edit.py list|move|trim|fade-add|fade-remove|check IN [OUT] ...`
+- `prproj_fx.py`: add an effect cut from a Premiere-saved project to clips, driven by a JSON plan. `python3 tools/prproj_fx.py IN OUT --plan plan.json`; `python3 tools/prproj_fx.py cut SRC FILTER_MATCH_NAME NAME` builds a template.
+- `refcheck2.py`: count objects, duplicate ids, dangling references and hashes without a carrier. `python3 tools/refcheck2.py IN.prproj`
+- `refcheck.py`: dangling-reference count on a decompressed XML file. `python3 tools/refcheck.py IN.xml`
+- `index.py`: object counts by tag and the list of sequences (decompressed XML). `python3 tools/index.py IN.xml`
+- `walk.py`: the smallest sequences by reachable-object count (decompressed XML). `python3 tools/walk.py IN.xml`
+- `tree.py`: reference tree below a sequence, limited fan-out. `python3 tools/tree.py IN.xml SEQUENCE_UID FANOUT`
+- `dump.py`: save a sequence and the objects around it to XML files for reading. `python3 tools/dump.py IN.xml SEQUENCE_UID OUT_DIR` (OUT_DIR must exist)
+- `clip_media.py`: media file path reached from object ids. `python3 tools/clip_media.py IN.prproj ID [ID...]`
+Decompress for the XML tools with `gzip -dc project.prproj > project.xml`. Always work on a copy of a project.

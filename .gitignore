@@ -1,0 +1,6 @@
+PLAN.md
+NEXT.md
+BUDGET.md
+__pycache__/
+.DS_Store
+*.pyc

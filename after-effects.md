@@ -1,0 +1,140 @@
+# After Effects: how to work
+
+Working rules for After Effects jobs, written for the human directing the work and for the AI coding agent doing it. Technical reference for editing .aep files: [aep-decode/AGENTS.md](aep-decode/AGENTS.md). Folder layout, file naming and other studio conventions are in [studio-setup.md](studio-setup.md): one studio's example, adapt it.
+
+## Working with the user
+- The agent edits the .aep file directly with `py_aep` and renders with `aerender`. No MCP, no ExtendScript, no driving the screen. This also holds when `py_aep` hits a limit and when working unattended: find a `py_aep` route or report the limit. Launching the AE app to run a script (AppleScript `DoScriptFile`, `-r script`) hangs without a report when the screen is locked (a social video job, 25 Nov 2026: 35 minutes lost, the user restated the rule).
+- After rebuilding or relinking a project, render every delivered comp in full and diff each frame against the previous render before reporting (tools under Works). A short test range passes while animated shots elsewhere are broken.
+- Long unattended renders: the Mac sleeps when the lid closes or on idle, and the render just pauses (a social video job: four hours lost twice). Start `caffeinate -i -s` with the job and tell the user to keep the lid open and the power on; `caffeinate` does not override a closed lid.
+- Do exactly what's asked. No invented tasks, test renders or extra steps; ask first.
+- "Remove" in a review comment means switch the layer off and make it shy (comp hides shy layers), never delete it: it may come back.
+- Follow how the project is already built: reuse its existing layers, templates and controls rather than adding new ones.
+- Keep it simple. If an approach gets complicated, stop and say so.
+- Once the user has edited a project by hand, edit their latest .aep directly (one `edit_v0NN.py` per version, see studio-setup.md); a builder rebuild would wipe their work. Read what changed first (a semantic diff of the two .aep files against the agent's last version).
+- Another agent session may answer review comments and save its own versions: check the project and review folders before building on anything (see studio-setup.md).
+- When the user says they'll check the project themselves, make the edits once and hand over: no verification renders. Read the result back from the file instead.
+- An effect's look (a page turn, a curl, a wipe): have the user key it once in AE, then copy their settings and keys and change only what was asked. Don't derive geometry from guesses.
+- Audio edit (VO, music, SFX) lives in its own precomp, placed as the topmost layer of the main comp, locked and shy.
+- Never burn effects or animation into rendered footage (e.g. a pre-rendered page curl): it pops in colour against live layers and can't be edited. Use AE's own effect on an adjustment layer, or on a one-level precomp if it must. If `py_aep` can't add the effect, ask the user to apply it once in a saved version.
+- Crops: bake the crop into the image file and place it directly. A crop precomp's edges show as hard cuts once the layer is moved, rotated or scaled (seen on a job with camera moves).
+- Easing: keyframes stay linear; easing comes from expressions driven by one master control (a null whose Opacity = curve index) so the curve can be swapped across every animation at once. No auto-Bezier spatial paths (they overshoot).
+- Prefer shallow comps: where it's easy, keep things editable in the main comp as shots, and avoid deep precomp chains (one level is usually plenty). Precomps are fine where they make the job simpler.
+- Project files carry their author, never overwrite, and keep superseded files out of the way: naming and folder rules in studio-setup.md. The author tag belongs to the project file name only: comp, layer and render names never carry it. The agent duplicates a comp before editing a spot.
+- Before building, list the project folder. If there's a newer version under another person's or agent's name, ask what they changed before going on.
+- Renders: one `aerender` at a time, destination and naming in studio-setup.md. Share links only when asked.
+- Review renders: `-RStemplate "half" -OMtemplate "High Quality"` (ProRes 422, half res). "PRORESPROXy" is the user's proxy-generation template (422 HQ): never use it for reviews. Don't ask which template; use these. (Template names are the user's own; they must exist in the AE install.)
+- Renders for the Premiere mix: full res, `-RStemplate "Best Settings" -OMtemplate "High Quality"`.
+- When the user saves a new version from an older file, read back that the agent's latest fixes are in it before building on it (a user save from V035 silently dropped the agent's V036 fixes).
+- Subtitles follow the sound. When a dialogue line moves, is cut or re-ordered, time its subtitle (and its box) to the spoken line in the mix, and re-check every subtitle of that comp against the mix, not only the ones touched. Never copy an existing lead or lag as if it were a style (a social video job, 25 Nov 2026: subtitles left half a second ahead of the voice; the user fixed them by hand).
+- After a review round, report every comment of the round as done, not done or not actioned with the reason, including comments nobody marked for action. Silence reads as done, and the user sees it as comments being dropped.
+- When the user says what they want next, start it and keep going with a stated default; a turn that ends on a permission or scope question costs them the time until they look again (they run sessions in the background).
+- Search the existing transcripts for lines. Run Whisper only on the agent's own renders, or with the user's OK.
+- Media: ProRes for performance; no mixed video formats and no compressed files to edit with.
+- Projects are self-contained: every asset sits in the job's own folder, and nothing references another job's files.
+- Designer PSDs (artboards, smart objects) are deconstructed before animating: [photoshop.md](photoshop.md) (vector to shape layers, editable text, raster to PNG, proven with a pixel diff). Lettering that can't stay vector (layer styles, distress) is rasterised per line to its own one-layer image at 2x comp resolution, colour styles baked in, so lines can be animated and re-laid for 9x16.
+- Project-specific facts (paths, offsets, levels, template quirks) go in that job's own plan file, not in these general rules.
+- Pick the base project by save date, not by version number, and check `Adobe After Effects Auto-Save` too: the user often saves an older number last (V037 saved after V039), and an auto-save can hold work the user never saved.
+- Everything stays in the job folder: test projects, test renders, contact sheets and scripts all have a place in the job (see studio-setup.md). The session scratchpad and `/tmp` are only for throwaway intermediates nobody opens.
+- Web clips (downloaded social-platform mp4s etc.): trim and retime with ffmpeg to ProRes 422 and put them in the job's assets, then import; don't time-stretch compressed footage in AE.
+- Shared precomps (a bug or control precomp used by every spot) are never edited for one spot: split the layer in that spot's main comp instead.
+- Inserting time at a point: layers starting at or after it move (`start_time` +N, then restore in/out +N); layers spanning it are handled one by one; comp markers after it move; `comp.duration` +N (the work area follows on its own).
+
+## Review feedback (Frame.io)
+- Pull comments with headless Chrome: Playwright (`uv run --with playwright`, `channel='chrome'`) opens each f.io link and records the page's own GraphQL responses (`GetShareCommentsByAsset`). Curl and the direct API both fail.
+- Write them to a comments file per round (naming in studio-setup.md), then add each one as a comp marker on the comp that matches the reviewed render, at its timecode, tagged `EDIT`, `SOUND`, `GFX DONE` or `GFX NOT APPLIED`.
+- "Graphics only" means supers, text and shapes; edit and sound notes stay markers until asked. A reviewer's question is not an instruction: marker only. A change that would make two options identical: marker, and ask.
+
+## "Clean up the project" means
+The user asks for this every now and then. Do all of these, and report each one:
+1. **Files on disk:** everything sits in the job's folder layout (studio-setup.md). Find files in the wrong place, move or copy them into place, and relink. Superseded versions, renders and logs go to the right `00_OLD`.
+2. **Self-contained:** list every asset used from outside the job folder (other jobs, network drives). Copy it into the job's assets folder and relink, or ask if it's large.
+3. **Compressed media:** count the compressed files in use (mostly .mp4) and ask whether to re-encode them to ProRes and replace them.
+4. **Project panel matches disk:** folders in the AE project panel mirror the folders on disk.
+5. **Clear naming:** comps and layers have names another artist understands at a glance. No "Comp 23", "Shape Layer 7" or "Pre-comp 51".
+6. **Colour labels:** one colour per shot: every layer of a shot (and the contents of its precomps) shares that shot's label; audio layers and controls/rigs/guide nulls get their own labels (the studio's colour scheme is in studio-setup.md). Set with `layer.label = py_aep.Label(n)`; read back fine, not yet seen in AE's UI.
+7. **Easy on the eyes:** remove or move to `00_OLD` comps that nothing uses, keep switched-off leftovers out of working comps, and keep related layers next to each other (e.g. a dialogue clip right under its shot).
+
+## Works (tested by rendering)
+- Any built-in effect, in AE 2024–2027 files: `effects_seed.load_seed(<year of the file>)` ([aep-decode/tools/effects_seed.py](aep-decode/tools/effects_seed.py), seeds in `aep-decode/effects_seed/`), then `layer.effects.add_property("<match name>")`. Parameter names, defaults, ranges, dropdown options: `aep-decode/effects_seed/effects_AE<year>.json`. Rendered for Gaussian Blur, Fill, Invert, Tint in all four versions (2025 via a frame saved by AE 2025); other effects unrendered, so check the picture. Not in the seeds: Cineware, Apply Color LUT (2024 seed only), Basic/Path Text, Numbers, third-party plugins.
+- Text: `layer["ADBE Text Properties"]["ADBE Text Document"].value.text = "…"`.
+- Timing: `start_time`, `in_point`, `out_point`. Changing `start_time` drags in/out along, so to slip, set it and then restore in/out.
+- Separated position: write `ADBE Position_0` and `_1`; writing `ADBE Position` throws.
+- `duplicate()`, `copy_to_comp(comp)` (use the returned layer; the name isn't kept), `replace_source(item)`, `precompose(indices, name)` (0-based), `footage.replace(path)` to relink, `folder.add_comp(...)` plus `comp.add(item)`.
+- Shape layers: `comp.add_shape()`, then add `ADBE Vector Shape - Rect` and `ADBE Vector Graphic - Fill`. Writing `.expression` works, e.g. a box sized from `sourceRectAtTime`.
+- Removing layers and effects, switching layers and audio on or off, audio levels and keyframes.
+- Import and place: `project.import_file(ImportOptions(path))` (`py_aep.models.import_options`), `comp.add(item)`, `layer.move_before(other)`.
+- One-layer window matte (phone shape closing in): `comp.add_shape()`, a group holding the full-frame Rect FIRST, then the window Rect (animate its Size), then `ADBE Vector Filter - Merge` with `ADBE Vector Merge Type` = 3 (Subtract), then a black Fill. AE subtracts the lower paths from the top one, so the reverse order draws nothing.
+- Easing: `set_value_at_time` makes Linear keys, which ignore easing. Set `key.in_interpolation_type` and `out_interpolation_type` to `py_aep.KeyframeInterpolationType.BEZIER`, then `in_temporal_ease` / `out_temporal_ease` = `[KeyframeEase(0, influence)]` per dimension (`py_aep.models.properties.keyframe_ease`).
+- `comp.duration` can be set; `keyframe.time` can be set (moves a key, keeping its ease).
+- `project.save(path)` refuses an existing file: move the old version to `00_OLD` and save the next number.
+- Many short ranges: lay them end to end in one comp (at most 1,200 frames), render once, cut with `ffmpeg -ss … -frames:v N -c copy`.
+
+- Clipped words: decode the source WAV window with ffmpeg (mono, 8 kHz), compute RMS loudness per 40 ms frame, and move the layer's in/out to where the word's energy actually ends. Check the result in the render's audio, not only in the file. Keep the per-frame table out of the conversation; report only the cut points.
+
+- New project: `py_aep.new("25.6x3")` = AE 2025 (25.6.4 build 3), `"26.0x67"` = AE 2026; the file opens in that version and later.
+- Parenting: `child.parent = p` keeps the on-screen result by rewriting the child's position, rotation and scale. Reset rotation 0 / scale 100 after parenting, then set position in the parent's space.
+- Track matte from any layer: `layer.set_track_matte(matte, TrackMatteType.LUMA/ALPHA)`; one matte layer can serve many layers.
+- Footage with alpha: one-layer PSD (psd-tools `PixelLayer.frompil`), imported as `ImportAsType.COMP`, use `comp.layers[0].source`. Read PSD alpha with psd-tools `layer.composite()` (`topil()` gives solid alpha).
+- Interpret footage: `item.main_source.conform_frame_rate = 30`.
+- SVG to shape layer: import with `ImportAsType.COMP_CROPPED_LAYERS`, `copy_to_comp` the shape layer, position = SVG top-left.
+- Shapes: `ADBE Vector Shape - Star` (Type 2 = polygon), `- Ellipse`, `ADBE Vector Graphic - Stroke`, `ADBE Vector Filter - Trim` (key Trim End for a draw-on).
+- Text style: `doc.font` (PostScript name), `font_size`, `tracking`, `fill_color`, `apply_fill`, `justification = ParagraphJustification.CENTER_JUSTIFY`; point-text position is the baseline centre. To match a layout, measure cap height and width in a render and adjust size/tracking.
+- Layer switches: `label = py_aep.Label(n)`, `shy`, `locked`, `guide_layer`, `comment`, `three_d_layer`.
+- Expressions: JavaScript engine; arrays need `add/sub/mul` (`+` concatenates). Easing pattern: linear keys + an expression that re-times each segment by a selector read from one control null.
+- Write-on without effects: a luma-matte movie made from the lettering's centre lines; the movie must outlast the shot or the text vanishes.
+- Effects with a layer parameter (CC Page Turn: Back Page, plus a hidden link to its own layer): `copy_to_comp` the user's effect layer, then `replace_source`. It renders correctly even after the original comp is deleted (AE 2026). `add_property` clones keep the source layer's id and AE errors "Can't find layer ID=N in composition".
+- Effect parameters are plain AE parameters in the file (no opaque plugin blob): dropdown options and layer links can be decoded from the effect's `parT` definitions.
+- Layer styles (Drop Shadow etc.): py_aep refuses `enabled = True` on a style AE hasn't applied, but AE stores all ten styles as identical groups and the flag is the only difference. Set the flag past the guard (swap `PropertyBase.__dict__["enabled"].validate` to None for the write), enable `ADBE Layer Styles`, `ADBE Blend Options Group` and `dropShadow/enabled`, then copy values. Rendered in AE 2026 (a commercial job, V053).
+- Copying a layer that carries an effect (`duplicate()` / `copy_to_comp`) retargets the effect's hidden self-link to the new layer, so a CC Page Turn layer can be duplicated and `replace_source`d onto other footage.
+- Checking a rebuild left other comps alone: a semantic diff of items, comps, layers, properties, keys and expressions between the old and new .aep (a small script on top of `py_aep`; not included in this repo).
+- Retiming an edit to a new VO: cut at the middle of the pause before each line (phrase starts from silencedetect; Whisper word times drift by tenths, so use them only to identify the phrase). Move each section's layers and keys by that section's offset (animations keep their speed); a layer that starts within ~1 s before a cut is a transition (page turn) and follows that cut; layers that ended on an old cut end on the new one; layers that ended inside their section stay inside it. Footage can't run past its own end: clamp and report.
+- Options of one edit: `comp.duplicate()`, then change the copy; precomps stay shared, so give the copy its own audio-edit precomp when its VO differs.
+- Audio polish: AE has no compressor. Bake EQ, compression and loudness (ffmpeg: highpass 80, -2 dB 250 Hz, +2.5 dB 3 kHz, 3:1 at -20 dB, two-pass loudnorm -16 LUFS / -1.5 dBTP) into a new WAV next to the original and relink.
+- Paint-on reveal for drawings: a shape layer as alpha track matte with up to 4 stroke groups whose paths follow the drawing's ink (bands across its silhouette), Trim Paths End 0>100 on two linear keys per group, Turbulent Displace for bristle edges.
+- Missing hand-lettered letters: put the existing lettering on one sheet, have an image-generation model draw the missing ones in that hand, then set words from letters cut by their own ink components (not x-slices), normalised to one x-height.
+- Checking motion without watching: per-frame phase correlation (OpenCV) gives the speed profile and shows bounces; PSNR against the previous render catches regressions.
+- Render diff against a previous render (a small script pair, not included here): both renders decoded to 320x180 grey, PSNR per frame. The first reports frame counts, frozen frames that are not frozen in the reference, frames closer to the reference's neighbour (wrong frame), and audio correlation. The second lists every range below a PSNR threshold (42 dB used) with the mean brightness of both, which is how a grade difference shows (a uniform brightness offset over a whole shot). Baked ProRes LT against camera raw sits at 50 dB or better; a threshold near 26 dB misses a 10 % exposure shift. Look at a frame strip only for flagged ranges.
+- Taking a project off a server (graded bake, one social video job, V050 to V055). Per camera layer: a BAKE comp at the clip's frame size holding a copy of the layer with transform reset, masks, matte and parent removed and only its grade effects on, covering the used source range plus 1 s handles. BAKE comps laid end to end in RENDER comps (at most 1,200 frames), rendered with `-RStemplate "half"` (output is half the frame size), cut with ffmpeg to ProRes 422 LT. Then one wrapper comp per clip and grade, with the clip's full frame size and FULL duration, each baked piece at 200 % at its original source time; the layer only gets `replace_source(wrapper)` and its grade effects switched off. Start, in, out, keyframes, masks, mattes and time remap stay untouched. 92 layers came to 59 clips, 3.8 GB; a comp that took 14 minutes from camera raw on the server renders in about a minute.
+- `layer.replace_source(comp)` (a comp as the new source) keeps start, in, out, keys, masks and time remap; rendered on 92 layers.
+- Retimed or stretched layers through a wrapper comp: set the wrapper's `frame_blending = True` and the inner layer's `frame_blending_type` to the outer layer's type, otherwise the retime repeats frames.
+- Repointing footage items with `item.replace(path)` renders for .mov, .mp4, .wav, .aif, .jpg/.jpeg, and for a camera .mxf item repointed to a .mov proxy (on switched-off layers). Not for PNG (see below).
+- PNG footage that must move: write a one-layer PSD from it (psd-tools, ASCII file and layer names: PSD layer names are MacRoman), import it as a comp, and `replace_source` every layer that used the PNG with that PSD layer's footage. Store buttons and stills with alpha rendered identical to the reference.
+- Two `aerender` runs at the same time work when neither decodes camera raw (seen with another job's render running alongside).
+
+## Works, read back only (not yet seen in AE's UI)
+- Comp markers: `comp.marker_property.set_value_at_time(t, MarkerValue(comment=...))` (`py_aep.models.properties.marker`). AE opens and renders the file; the markers themselves were checked by re-parsing only.
+
+## Doesn't work, or needs care
+- Text line breaks written with `py_aep` (`\n`, stored as `\r`) were ignored by AE on a point-text super: it rendered its own three-line layout (a social video job, 2026-11-23). Cause unknown. Ask the user to retype the breaks in AE, and check any multi-line text change by rendering.
+- PNG footage added or replaced by `py_aep` crashes AE on render, then renders alpha as black, unless fixed: call [aep-decode/tools/fix_png.py](aep-decode/tools/fix_png.py) `fix_png_item(item)` after every PNG `import_file` and `item.replace(path)` (see "PNG footage" in [aep-decode/AGENTS.md](aep-decode/AGENTS.md)). With it, PNGs with alpha render correctly in AE 2027 (a commercial job, 2026-11-26). TIFF and flat PSD added by py_aep rendered with alpha ignored in AE 2025 (probably the same bits-per-pixel field; untested). Older workaround, still valid: a one-layer PSD (psd-tools `PixelLayer.frompil`) imported as a comp, using that layer's footage.
+- Effects outside the seeds (see Works): only if already used in the file. The user applies it once in a saved version; the definition is then available.
+- Building on a user's file: removing its old items also removes the 'Solids' folder, and solids added afterwards render black. Keep that folder.
+- A user save in AE 2025 dropped every layer comment (a commercial job, incl. the Layer Folders `LF_HEADER` tags). Cause unknown: after a user save, check comments survived before relying on them.
+- py_aep `remove_all_keys()` followed by a static `.value` leaves AE rendering the old keys. Flatten the keys to the end value instead, or replace them with new keys.
+- Setting `layer.stretch` after keys exist scales the key times too: set stretch first, or re-place the keys.
+- py_aep `used_in` is computed once per parse: after removing layers or comps, save, re-parse, then remove unused footage.
+- py_aep can't import one .aep into another. To merge a user's change from a side project, diff it, replay the changes in the main project and copy the user's layer transforms across by name.
+- AE 2025 `aerender` on one Apple-silicon MacBook stopped at "Launching After Effects..." with no error. Check 2025 edits by opening the file in AE 2025 through an MCP bridge and `comp.saveFrameToPng` (asynchronous: one file per call, wait for the PNG).
+- AE 2025 `aerender` dropped the first ~17 s of audio on one commercial job and sometimes aborted mid-render; AE 2026 renders the same file fine. The user's "half" template forces 25fps and doesn't exist in 2025: render viewers with "Best Settings" in AE 2026 and scale to 960x540 ProRes with ffmpeg.
+- The `aerender` wrapper can return before `aerendercore` finishes: wait on `pgrep -f "aerendercore.*<project>"`. A crashed core ignores a normal kill.
+- Keys from `set_value_at_time` + Bezier ease get auto-Bezier spatial paths that overshoot: zero the spatial tangents, or keep keys linear and ease with expressions.
+- Scaling a camera null whose anchor is far off-screen shoves everything sideways: put zoom on a separate null pinned to the frame centre.
+- 3D Y rotation on a layer hinged at its left edge: negative swings into the screen (it hides behind anything just behind it).
+- Render queue items made by `py_aep` have no output path. Use `aerender -comp <name> -output <file>`.
+- `aerender -s/-e` take frame numbers. The exit code means nothing; check for `Finished composition`.
+- Two renders decoding camera raw at once crash.
+- Setting `layer.start_time` moves every keyframe of that layer by the same amount (the inserting-time recipe relies on it). Never re-time a layer to relink it to a trimmed file: animated shots freeze or vanish while still shots look fine. Put the offset inside a wrapper comp instead.
+- `item.replace(path)` on a PNG footage item crashes AE's PNG reader at render start unless `fix_png_item(item)` runs after it (see the PNG footage line above).
+- After a job folder is moved, AE does not find footage by itself in a `py_aep`-saved project: `aerender` reports "Unable to Render: File Not Found" with the old path. Repoint every footage item explicitly.
+- Readable effect values do not hold all of Lumetri's state: two stacked copies of one clip had identical values on all 105 readable properties and rendered with different grades. Never share one bake (or any other derived asset) between different layers of one comp because their effect values compare equal; bake each layer on its own. Duplicated comps (V01/V02) can share by layer position.
+- `aerender -comp <name>` renders the first comp with that name. Helper comps added to a project that already has helpers need new names, or the old comp renders and the cut clips hold the wrong picture (caught by the last clip's frame count).
+- A background command that ends kills the `aerendercore` it started, and the wrapper can return early: keep the command alive in a loop on `pgrep -f "aerenderc[o]re.*<project>"` until the core is gone. Write the pattern with `[o]`: a wait loop also matches any shell whose own command text contains the plain word, and scope it to the project so another job's render does not block it.
+- Opening a project reads the header of every footage item, including camera files on a network drive: slow while that drive is busy, and each `aerender` launch pays it again. Finish server copies before rendering, and repoint server items early.
+- ffmpeg cannot read ARRIRAW .mxf (codec unknown), so camera files cannot be trimmed with it. A read from LucidLink also grows its local cache (21 GB in one night): watch free disk space.
+- A `.mov` from a stopped render has no index (`moov atom not found`) and is unreadable; render again.
+- The CS Composite "Top Layer" parameter can't be set.
+- A text or layer change that doesn't show may be hidden by a template expression (a Controls layer). Read the opacity expression first.
+- Time remap: the used source range is the remap value at in/out, not the extremes of the keys.
+- Stopping an `aerender` (Ctrl-C or killing the task) can leave `aerendercore` running and holding the project. Check `pgrep -fl aerender` and kill the leftover.
+- AE has no layer folders. A Layer Folders panel (a separate ExtendScript panel, AE 2024+, not part of this repo) fakes them: headers are guide nulls named `▼ NAME` with comment `LF_HEADER`, collapse = shy. Headers are real layers, so index-based expressions (`index - 1`, subtitle + SUB BOX pairs) break if a header lands between a pair. ExtendScript panels must stay ES3 and plain ASCII to run on older AE.
+- `py_aep` pin that works: `py-aep @ git+https://github.com/forticheprod/aep_parser@e12a451c35bacd3f34a080090265f9370e66162b`, run with `uv run`.

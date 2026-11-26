@@ -1,0 +1,123 @@
+{
+"stereo": [
+[
+"AudioClipTrack",
+"ObjectUID",
+"\n\t<AudioClipTrack ObjectUID=\"{O0}\" ClassID=\"097f6203-99ae-11d5-84f2-8cf14bde7040\" Version=\"7\">\n\t\t<ClipTrack Version=\"2\">\n\t\t\t<Track Version=\"4\">\n\t\t\t\t<Node Version=\"1\">\n\t\t\t\t\t<Properties Version=\"1\">\n\t\t\t\t\t\t<TL.SQTrackExpanded>0</TL.SQTrackExpanded>\n\t\t\t\t\t\t<TL.SQTrackExpandedHeight>41</TL.SQTrackExpandedHeight>\n\t\t\t\t\t\t<TL.SQTrackAudioKeyframeStyle>0</TL.SQTrackAudioKeyframeStyle>\n\t\t\t\t\t\t<TL.SQTrackShy>0</TL.SQTrackShy>\n\t\t\t\t\t</Properties>\n\t\t\t\t</Node>\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t\t<ID>{TID}</ID>\n\t\t\t</Track>\n\t\t\t<ClipItems Version=\"3\">\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t</ClipItems>\n\t\t\t<TransitionItems Version=\"3\">\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t</TransitionItems>\n\t\t</ClipTrack>\n\t\t<AudioTrack Version=\"12\">\n\t\t\t<ComponentOwner Version=\"1\">\n\t\t\t\t<Components ObjectRef=\"{O1}\"/>\n\t\t\t</ComponentOwner>\n\t\t\t<Panner ObjectRef=\"{O2}\"/>\n\t\t\t<ID>{GUID}</ID>\n\t\t\t<NextPannerID>4294967279</NextPannerID>\n\t\t</AudioTrack>\n\t</AudioClipTrack>"
+],
+[
+"AudioComponentChain",
+"ObjectID",
+"\n\t<AudioComponentChain ObjectID=\"{O1}\" ClassID=\"3cb131d1-d3c0-47ae-a19a-bdf75ea11674\" Version=\"4\">\n\t\t<ComponentChain Version=\"3\">\n\t\t\t<Components Version=\"1\">\n\t\t\t\t<Component Index=\"0\" ObjectRef=\"{O3}\"/>\n\t\t\t\t<Component Index=\"1\" ObjectRef=\"{O4}\"/>\n\t\t\t</Components>\n\t\t</ComponentChain>\n\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101}]</AudioChannelLayout>\n\t\t<ChannelType>1</ChannelType>\n\t</AudioComponentChain>"
+],
+[
+"StereoToStereoPanProcessor",
+"ObjectID",
+"\n\t<StereoToStereoPanProcessor ObjectID=\"{O2}\" ClassID=\"7bf86a01-efbe-11d5-abc4-c1ce2b1e9090\" Version=\"1\">\n\t\t<PanProcessor Version=\"3\">\n\t\t\t<AudioComponent Version=\"3\">\n\t\t\t\t<Component Version=\"7\">\n\t\t\t\t\t<Params Version=\"1\">\n\t\t\t\t\t\t<Param Index=\"0\" ObjectRef=\"{O5}\"/>\n\t\t\t\t\t</Params>\n\t\t\t\t\t<ID>4294967280</ID>\n\t\t\t\t</Component>\n\t\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101}]</AudioChannelLayout>\n\t\t\t\t<ChannelType>1</ChannelType>\n\t\t\t\t<AudioComponentType>0</AudioComponentType>\n\t\t\t</AudioComponent>\n\t\t</PanProcessor>\n\t</StereoToStereoPanProcessor>"
+],
+[
+"AudioFader",
+"ObjectID",
+"\n\t<AudioFader ObjectID=\"{O3}\" ClassID=\"1a38c583-ed5c-11d5-abc4-c1cbf61ec590\" Version=\"3\">\n\t\t<AudioComponent Version=\"3\">\n\t\t\t<Component Version=\"7\">\n\t\t\t\t<Params Version=\"1\">\n\t\t\t\t\t<Param Index=\"0\" ObjectRef=\"{O6}\"/>\n\t\t\t\t\t<Param Index=\"1\" ObjectRef=\"{O7}\"/>\n\t\t\t\t</Params>\n\t\t\t\t<ID>1</ID>\n\t\t\t</Component>\n\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101}]</AudioChannelLayout>\n\t\t\t<ChannelType>1</ChannelType>\n\t\t\t<AudioComponentType>1</AudioComponentType>\n\t\t</AudioComponent>\n\t</AudioFader>"
+],
+[
+"AudioMeter",
+"ObjectID",
+"\n\t<AudioMeter ObjectID=\"{O4}\" ClassID=\"72ea4700-f615-11d5-abc4-c186585e63e0\" Version=\"2\">\n\t\t<AudioComponent Version=\"3\">\n\t\t\t<Component Version=\"7\">\n\t\t\t\t<ID>2</ID>\n\t\t\t</Component>\n\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101}]</AudioChannelLayout>\n\t\t\t<ChannelType>1</ChannelType>\n\t\t\t<AudioComponentType>2</AudioComponentType>\n\t\t</AudioComponent>\n\t</AudioMeter>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O5}\" ClassID=\"a714635e-a628-4b27-9d59-77eba47dbc1a\" Version=\"10\">\n\t\t<StartKeyframe>-91445760000000000,0.5,0,0,0,0,0,0</StartKeyframe>\n\t\t<CurrentValue>0.5</CurrentValue>\n\t\t<Name>Balance</Name>\n\t\t<IsInverted>true</IsInverted>\n\t</AudioComponentParam>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O6}\" ClassID=\"a714635e-a628-4b27-9d59-77eba47dbc1a\" Version=\"10\">\n\t\t<Name>Volume</Name>\n\t\t<RangeLocked>false</RangeLocked>\n\t\t<UnitsString>dB</UnitsString>\n\t\t<UpperBound>5.6234130859375</UpperBound>\n\t</AudioComponentParam>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O7}\" ClassID=\"32657501-3aa4-445f-a49b-d09ecb9fa1ae\" Version=\"10\">\n\t\t<Name>Mute</Name>\n\t\t<RangeLocked>false</RangeLocked>\n\t</AudioComponentParam>"
+]
+],
+"mono": [
+[
+"AudioClipTrack",
+"ObjectUID",
+"\n\t<AudioClipTrack ObjectUID=\"{O0}\" ClassID=\"097f6203-99ae-11d5-84f2-8cf14bde7040\" Version=\"7\">\n\t\t<ClipTrack Version=\"2\">\n\t\t\t<Track Version=\"4\">\n\t\t\t\t<Node Version=\"1\">\n\t\t\t\t\t<Properties Version=\"1\">\n\t\t\t\t\t\t<TL.SQTrackExpanded>0</TL.SQTrackExpanded>\n\t\t\t\t\t\t<TL.SQTrackExpandedHeight>41</TL.SQTrackExpandedHeight>\n\t\t\t\t\t\t<TL.SQTrackAudioKeyframeStyle>0</TL.SQTrackAudioKeyframeStyle>\n\t\t\t\t\t\t<TL.SQTrackShy>0</TL.SQTrackShy>\n\t\t\t\t\t</Properties>\n\t\t\t\t</Node>\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t\t<ID>{TID}</ID>\n\t\t\t</Track>\n\t\t\t<ClipItems Version=\"3\">\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t</ClipItems>\n\t\t\t<TransitionItems Version=\"3\">\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t</TransitionItems>\n\t\t</ClipTrack>\n\t\t<AudioTrack Version=\"12\">\n\t\t\t<ComponentOwner Version=\"1\">\n\t\t\t\t<Components ObjectRef=\"{O1}\"/>\n\t\t\t</ComponentOwner>\n\t\t\t<Panner ObjectRef=\"{O2}\"/>\n\t\t\t<ID>{GUID}</ID>\n\t\t\t<ChannelType>0</ChannelType>\n\t\t\t<NextPannerID>4294967279</NextPannerID>\n\t\t</AudioTrack>\n\t</AudioClipTrack>"
+],
+[
+"AudioComponentChain",
+"ObjectID",
+"\n\t<AudioComponentChain ObjectID=\"{O1}\" ClassID=\"3cb131d1-d3c0-47ae-a19a-bdf75ea11674\" Version=\"4\">\n\t\t<ComponentChain Version=\"3\">\n\t\t\t<Components Version=\"1\">\n\t\t\t\t<Component Index=\"0\" ObjectRef=\"{O3}\"/>\n\t\t\t\t<Component Index=\"1\" ObjectRef=\"{O4}\"/>\n\t\t\t</Components>\n\t\t</ComponentChain>\n\t</AudioComponentChain>"
+],
+[
+"MonoToStereoPanProcessor",
+"ObjectID",
+"\n\t<MonoToStereoPanProcessor ObjectID=\"{O2}\" ClassID=\"33a94283-ee2c-11d5-abc4-c1cd7f9e3c10\" Version=\"1\">\n\t\t<PanProcessor Version=\"3\">\n\t\t\t<AudioComponent Version=\"3\">\n\t\t\t\t<Component Version=\"7\">\n\t\t\t\t\t<Params Version=\"1\">\n\t\t\t\t\t\t<Param Index=\"0\" ObjectRef=\"{O5}\"/>\n\t\t\t\t\t</Params>\n\t\t\t\t\t<ID>4294967280</ID>\n\t\t\t\t</Component>\n\t\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t\t<AudioChannelLayout>[{\"channellabel\":0}]</AudioChannelLayout>\n\t\t\t\t<ChannelType>0</ChannelType>\n\t\t\t\t<AudioComponentType>0</AudioComponentType>\n\t\t\t</AudioComponent>\n\t\t\t<OutputAudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101}]</OutputAudioChannelLayout>\n\t\t</PanProcessor>\n\t</MonoToStereoPanProcessor>"
+],
+[
+"AudioFader",
+"ObjectID",
+"\n\t<AudioFader ObjectID=\"{O3}\" ClassID=\"1a38c583-ed5c-11d5-abc4-c1cbf61ec590\" Version=\"3\">\n\t\t<AudioComponent Version=\"3\">\n\t\t\t<Component Version=\"7\">\n\t\t\t\t<Params Version=\"1\">\n\t\t\t\t\t<Param Index=\"0\" ObjectRef=\"{O6}\"/>\n\t\t\t\t\t<Param Index=\"1\" ObjectRef=\"{O7}\"/>\n\t\t\t\t</Params>\n\t\t\t\t<ID>1</ID>\n\t\t\t</Component>\n\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t<AudioChannelLayout>[{\"channellabel\":0}]</AudioChannelLayout>\n\t\t\t<ChannelType>0</ChannelType>\n\t\t\t<AudioComponentType>1</AudioComponentType>\n\t\t</AudioComponent>\n\t</AudioFader>"
+],
+[
+"AudioMeter",
+"ObjectID",
+"\n\t<AudioMeter ObjectID=\"{O4}\" ClassID=\"72ea4700-f615-11d5-abc4-c186585e63e0\" Version=\"2\">\n\t\t<AudioComponent Version=\"3\">\n\t\t\t<Component Version=\"7\">\n\t\t\t\t<ID>2</ID>\n\t\t\t</Component>\n\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t<AudioChannelLayout>[{\"channellabel\":0}]</AudioChannelLayout>\n\t\t\t<ChannelType>0</ChannelType>\n\t\t\t<AudioComponentType>2</AudioComponentType>\n\t\t</AudioComponent>\n\t</AudioMeter>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O5}\" ClassID=\"a714635e-a628-4b27-9d59-77eba47dbc1a\" Version=\"10\">\n\t\t<StartKeyframe>-91445760000000000,0.5,0,0,0,0,0,0</StartKeyframe>\n\t\t<CurrentValue>0.5</CurrentValue>\n\t\t<Name>Pan</Name>\n\t\t<IsInverted>true</IsInverted>\n\t</AudioComponentParam>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O6}\" ClassID=\"a714635e-a628-4b27-9d59-77eba47dbc1a\" Version=\"10\">\n\t\t<Name>Volume</Name>\n\t\t<RangeLocked>false</RangeLocked>\n\t\t<UnitsString>dB</UnitsString>\n\t\t<UpperBound>5.6234130859375</UpperBound>\n\t</AudioComponentParam>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O7}\" ClassID=\"32657501-3aa4-445f-a49b-d09ecb9fa1ae\" Version=\"10\">\n\t\t<Name>Mute</Name>\n\t\t<RangeLocked>false</RangeLocked>\n\t</AudioComponentParam>"
+]
+],
+"51": [
+[
+"AudioClipTrack",
+"ObjectUID",
+"\n\t<AudioClipTrack ObjectUID=\"{O0}\" ClassID=\"097f6203-99ae-11d5-84f2-8cf14bde7040\" Version=\"7\">\n\t\t<ClipTrack Version=\"2\">\n\t\t\t<Track Version=\"4\">\n\t\t\t\t<Node Version=\"1\">\n\t\t\t\t\t<Properties Version=\"1\">\n\t\t\t\t\t\t<TL.SQTrackExpanded>0</TL.SQTrackExpanded>\n\t\t\t\t\t\t<TL.SQTrackExpandedHeight>41</TL.SQTrackExpandedHeight>\n\t\t\t\t\t\t<TL.SQTrackAudioKeyframeStyle>0</TL.SQTrackAudioKeyframeStyle>\n\t\t\t\t\t\t<TL.SQTrackShy>0</TL.SQTrackShy>\n\t\t\t\t\t</Properties>\n\t\t\t\t</Node>\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t\t<ID>{TID}</ID>\n\t\t\t</Track>\n\t\t\t<ClipItems Version=\"3\">\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t</ClipItems>\n\t\t\t<TransitionItems Version=\"3\">\n\t\t\t\t<MediaType>80b8e3d5-6dca-4195-aefb-cb5f407ab009</MediaType>\n\t\t\t\t<Index>{IDX}</Index>\n\t\t\t</TransitionItems>\n\t\t</ClipTrack>\n\t\t<AudioTrack Version=\"12\">\n\t\t\t<ComponentOwner Version=\"1\">\n\t\t\t\t<Components ObjectRef=\"{O1}\"/>\n\t\t\t</ComponentOwner>\n\t\t\t<Panner ObjectRef=\"{O2}\"/>\n\t\t\t<ID>{GUID}</ID>\n\t\t\t<ChannelType>2</ChannelType>\n\t\t\t<NextPannerID>4294967279</NextPannerID>\n\t\t</AudioTrack>\n\t</AudioClipTrack>"
+],
+[
+"AudioComponentChain",
+"ObjectID",
+"\n\t<AudioComponentChain ObjectID=\"{O1}\" ClassID=\"3cb131d1-d3c0-47ae-a19a-bdf75ea11674\" Version=\"4\">\n\t\t<ComponentChain Version=\"3\">\n\t\t\t<Components Version=\"1\">\n\t\t\t\t<Component Index=\"0\" ObjectRef=\"{O3}\"/>\n\t\t\t\t<Component Index=\"1\" ObjectRef=\"{O4}\"/>\n\t\t\t</Components>\n\t\t</ComponentChain>\n\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101},{\"channellabel\":102},{\"channellabel\":103},{\"channellabel\":104},{\"channellabel\":105}]</AudioChannelLayout>\n\t\t<ChannelType>2</ChannelType>\n\t</AudioComponentChain>"
+],
+[
+"S51ToStereoPanProcessor",
+"ObjectID",
+"\n\t<S51ToStereoPanProcessor ObjectID=\"{O2}\" ClassID=\"52454004-efca-11d5-abc4-c1cf8f1e2ca0\" Version=\"1\">\n\t\t<PanProcessor Version=\"3\">\n\t\t\t<AudioComponent Version=\"3\">\n\t\t\t\t<Component Version=\"7\">\n\t\t\t\t\t<ID>4294967280</ID>\n\t\t\t\t</Component>\n\t\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101},{\"channellabel\":102},{\"channellabel\":103},{\"channellabel\":104},{\"channellabel\":105}]</AudioChannelLayout>\n\t\t\t\t<ChannelType>2</ChannelType>\n\t\t\t\t<AudioComponentType>0</AudioComponentType>\n\t\t\t</AudioComponent>\n\t\t\t<OutputAudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101}]</OutputAudioChannelLayout>\n\t\t</PanProcessor>\n\t</S51ToStereoPanProcessor>"
+],
+[
+"AudioFader",
+"ObjectID",
+"\n\t<AudioFader ObjectID=\"{O3}\" ClassID=\"1a38c583-ed5c-11d5-abc4-c1cbf61ec590\" Version=\"3\">\n\t\t<AudioComponent Version=\"3\">\n\t\t\t<Component Version=\"7\">\n\t\t\t\t<Params Version=\"1\">\n\t\t\t\t\t<Param Index=\"0\" ObjectRef=\"{O5}\"/>\n\t\t\t\t\t<Param Index=\"1\" ObjectRef=\"{O6}\"/>\n\t\t\t\t</Params>\n\t\t\t\t<ID>1</ID>\n\t\t\t</Component>\n\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101},{\"channellabel\":102},{\"channellabel\":103},{\"channellabel\":104},{\"channellabel\":105}]</AudioChannelLayout>\n\t\t\t<ChannelType>2</ChannelType>\n\t\t\t<AudioComponentType>1</AudioComponentType>\n\t\t</AudioComponent>\n\t</AudioFader>"
+],
+[
+"AudioMeter",
+"ObjectID",
+"\n\t<AudioMeter ObjectID=\"{O4}\" ClassID=\"72ea4700-f615-11d5-abc4-c186585e63e0\" Version=\"2\">\n\t\t<AudioComponent Version=\"3\">\n\t\t\t<Component Version=\"7\">\n\t\t\t\t<ID>2</ID>\n\t\t\t</Component>\n\t\t\t<FrameRate>5292000</FrameRate>\n\t\t\t<AudioChannelLayout>[{\"channellabel\":100},{\"channellabel\":101},{\"channellabel\":102},{\"channellabel\":103},{\"channellabel\":104},{\"channellabel\":105}]</AudioChannelLayout>\n\t\t\t<ChannelType>2</ChannelType>\n\t\t\t<AudioComponentType>2</AudioComponentType>\n\t\t</AudioComponent>\n\t</AudioMeter>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O5}\" ClassID=\"a714635e-a628-4b27-9d59-77eba47dbc1a\" Version=\"10\">\n\t\t<Name>Volume</Name>\n\t\t<RangeLocked>false</RangeLocked>\n\t\t<UnitsString>dB</UnitsString>\n\t\t<UpperBound>5.6234130859375</UpperBound>\n\t</AudioComponentParam>"
+],
+[
+"AudioComponentParam",
+"ObjectID",
+"\n\t<AudioComponentParam ObjectID=\"{O6}\" ClassID=\"32657501-3aa4-445f-a49b-d09ecb9fa1ae\" Version=\"10\">\n\t\t<Name>Mute</Name>\n\t\t<RangeLocked>false</RangeLocked>\n\t</AudioComponentParam>"
+]
+]
+}

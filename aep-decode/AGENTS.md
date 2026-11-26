@@ -253,6 +253,23 @@ Notes, all **[verified]**:
 
 On `py_aep` 0.17.0 the same import crashed After Effects 2027 on render, and `tools/fix_png.py` repaired it. The tool is kept for scripts still on 0.17.0 (the psd-decode builder) and does nothing on 0.20.0.
 
+### Relinking footage that is one layer of a PSD or Illustrator file
+
+A footage item can point at a single layer of a layered file (the Project panel shows it as `LAYER/file.psd`; `item.main_source.layer_name` is set). Relink it with the layer kept:
+
+```python
+from py_aep.models.import_options import CURRENT_VALUE
+src = item.main_source
+if getattr(src, "layer_name", None):
+    item.replace(new_path, layer_index=CURRENT_VALUE)    # same layer of the file at its new place
+else:
+    item.replace(new_path)
+```
+
+Plain `item.replace(new_path)` on such an item swaps in the merged document: the layer loses its transparency and renders as an opaque box. `py_aep` reads the same alpha settings before and after, so the mistake only shows in a render. **[verified]** 2026-11-26 on `py_aep` 0.20.1.dev4 (commit 38d6b36; 0.20.0 has the same `layer_index` argument): a production project copied to another disk, 113 footage items repointed, 91 of them single layers of PSD and Illustrator files; After Effects 2027 rendered the frame like the delivered render. With plain `replace` the same project rendered its snowflake layers as black squares.
+
+`py_aep` after 0.20.0 (4 commits to 24 Nov 2026: faster save, reading the file into memory, RotoBezier handles, auto-orient on new lights and cameras) changes nothing these notes rely on; the pin stays at 0.20.0.
+
 ### Building comps from a designer PSD
 
 A designer PSD (artboards, smart objects) becomes a folder per artboard: the reference frame Photoshop rendered, one PNG per raster layer, and `layers.json` holding every vector path, text setting and placement in document pixels. A comp is then built from that folder: vectors become shape layers, text stays editable, images are PNG footage. The protocol, tools and what's verified are in psd-decode (`../psd-decode/`, tools in `../psd-decode/tools/`; `github.com/martonstudio/adobe-decode`); working rules in `../photoshop.md`.
@@ -279,7 +296,7 @@ CC Page Turn parameters, by match name `CC Page Turn-00NN`: `08` Controls (1 Cla
 
 ### Tidying footage on disk
 
-To gather stray footage into a folder next to the project: copy each file (do not move it), then relink the item to the copy with `.replace(new_path)`, then save a new version. Copy and relink are each **[verified]**; a whole-project gather has not been run. Moving or deleting the old files is a separate step that needs the designer's yes.
+To gather stray footage into a folder next to the project: copy each file (do not move it), then relink the item to the copy with `.replace(new_path)` (keep the layer for single-layer PSD/AI items, see "Relinking footage that is one layer" above), then save a new version. Copy and relink are each **[verified]**; a whole-project gather has not been run. Moving or deleting the old files is a separate step that needs the designer's yes.
 
 ### Untested here — do it on the copy, check it, tell the designer it is untested
 

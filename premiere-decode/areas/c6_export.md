@@ -1,0 +1,116 @@
+# c6_export: export, presets, Media Encoder
+
+## Export recipe for other agents
+One command (Mac side, from any folder; Premiere on Windows; verified 26 Nov 2026, Premiere 26.5.3):
+
+    python3 ROOT/premiere-decode/tools/c6_export.py render 'C:\adobe_decode\<area>\X.prproj' OUT.mp4 h264 --local LOCALDIR [--seq "Sequence name"]
+
+- It runs `open_project` (X.prproj, its active sequence; `--seq` calls set_active_sequence), then `export_sequence` (blocks until done, 15 s of 720p H.264 takes a few seconds), then copies `OUT.mp4` from the project's Windows folder to LOCALDIR with scp. Prints the local path. Needs no `source win_env.sh` (the tool reads it).
+- Short preset names: `h264` (Match Source High bitrate), `h264_med`, `hevc`, `prores` (422), `prores_hq`, `dnxhr` (SQ 2K 25), `wav` (48 kHz 16 bit), `aiff`, `png`/`tiff`/`jpeg` (sequence). The extension of OUT must fit the preset: .mp4, .mov (prores), .mxf (dnxhr), .wav, .aif, .png/.tif/.jpg. Or pass any .epr: a Windows path, or a LOCAL .epr file (copied next to the project).
+- System presets live in `C:\Program Files\Adobe\Adobe Premiere Pro 2026\MediaIO\systempresets\<FourCC_FourCC>\<name>.epr` (537 files; same set under Media Encoder 2026). `get_encoder_presets` lists them with paths.
+- The raw MCP route is the same two calls: `open_project {"path":...}` then `export_sequence {"output_path":..., "preset_path":..., "overwrite":true}` `export_sequence` reports `verified:false / committed_unverified` when ffprobe cannot be reached from the Windows side: that is normal, the file is written; ffprobe it on the Mac.
+- Trap: a failed call (any agent's) leaves `HOST_RECOVERY_REQUIRED` and every write then refuses. Acknowledging it is a human review step and is NOT done by the tool: `render`/`batch` wait 180 s and retry (up to 6 times); the lead clears it. Calls that failed here and left it set: HEVC export (Error -1), `export_sequence_review_frames`, a preset with an invalid ParamArbData checksum.
+- Export acts on the ACTIVE sequence of the project just opened; always let the same run open the project first.
+
+## Media Encoder from the shell on Windows (verified 26 Nov 2026, Media Encoder 2026 26.x)
+    python3 ROOT/premiere-decode/tools/c6_export.py ame 'C:\adobe_decode\<area>\X.prproj' "Sequence name" OUT.mp4 PRESET --local DIR
+- Windows form of the launch command: `"C:\Program Files\Adobe\Adobe Media Encoder 2026\Adobe Media Encoder.exe" --console es.processFile C:\adobe_decode\c6_export\ame\run.jsx`. Started from ssh it has no desktop: it must run in the signed-in session, so the tool registers the ONE scheduled task `adobe_decode_ame` (user m, `-LogonType Interactive -RunLevel Limited`, `-Force`) with that action and `Start-ScheduledTask`s it. The AME process then lives in session 1 (verified: SessionId 1).
+- The script calls `app.getExporter().exportSequence(PROJECT, OUT, PRESET.epr, false, false, 0, 0, "<sequence name>")` and logs the return value to a file. **All three paths must be Windows paths with backslashes (escaped `\\` inside the .jsx string).** With `C:/...` forward slashes AME logs `FileDataSource ctor: GetFileSize() failed` / `ProjectLoad invalid` and `exportSequence` returns `false` after 2 s. Return `true` = encode ran; the output file appears within seconds (15 s 720p: ame_out2.mp4 3.7 MB, no minutes-long project load as on the Mac). Return `false` also for HEVC (no encoder, see Rules).
+- AME has no main window after this launch (`CloseMainWindow` does nothing). A second `Start-ScheduledTask` while AME runs starts nothing and the script is silently ignored (same PID, no log). Between runs the tool stops the AME process it started (PID in `pid.txt` in the project folder; only that PID), waits 14 s, then launches again: three kill-then-launch cycles all ran their script (the Mac crash-record problem did not show up).
+- The first launch after a reboot shows an "Scanning Audio Plug-ins" window; the script still ran 2 s after start.
+- AME encodes from the project FILE on disk (not Premiere's open state): save first. It does not take the Premiere host lock, so `ame` runs in parallel with other agents' Premiere work and does not leave `HOST_RECOVERY_REQUIRED` when a preset fails.
+- Image sequences: output names are `<stem><frame number>.<ext>` (stem `b_jpeg_q30` -> `b_jpeg_q30000.jpg`, 375 files for 15 s at 25 fps). The tool waits for the total size of `<stem>*<ext>` to stop growing.
+- AME log: `%USERPROFILE%\Documents\Adobe\Adobe Media Encoder\26.0\logs\Adobe Media Encoder Log.txt` (contains the signed-in account name: never copy it into a file).
+
+## Objects and fields (.epr)
+An .epr is XML, `<PremiereData Version="3">`, NOT gzip, CRLF line endings, tab/space mixed indentation. Layout: preset header elements, then flat top-level objects linked by ObjectRef (like a .prproj):
+- Header: `PresetName` (localisation key `($$$/AME/EncoderHost/Presets/<PresetID>/PresetName=Text)` or plain text; plain text works), `PresetComments`, `PresetID` (GUID; plain GUID, a fresh random one loads), `ExporterClassID` (FourCC as int: H.264 1313424203 = 'NICK'; QuickTime 1061109567 ...), `ExporterFileType` (FourCC int; H.264 1211250228 = 'H264'; ProRes 1299148630 = 'MooV'), `DoAudio`, `DoVideo`, `DoEffects`, `DoCaptions`, `DoMetadata`, `StandardFilters` (UseFrameBlending, CropType..., `UseMaximumRenderQuality`, `UsePreview`), `ExportXMPOptionKey`, `FolderDisplayPath`, `ExportParamContainer ObjectRef`.
+- `ExporterParamContainer` (ClassID 5c20a4a5-5e7c-4032-85b8-26ad4531fe7b): `ParamContainerItems/ParamContainerItem Index ObjectRef`. `ExporterParam` objects hold one parameter each; ParamType 8 = group (child container in `ExporterChildParams`), 10 = root.
+- `ExporterParam` ClassID by value type: 9f049ab7-... (ParamType 2 int, 8 group, 10 root), d0f6b8af-... (1 bool, 7 button), 018cf63d-... (3 float, written with 21 digits, e.g. `0.005000000000000000104083`; Adobe also writes `10.` for 10), 8def7863-... (4 int64: frame rate), 8d9836e8-... (11 ratio `"num,den"`, pixel aspect), a43ab77d-... (6 string), b93e10ab-... (9 arb data: base64 + `Checksum`).
+- Fields of an ExporterParam: `ParamIdentifier` (the stable key, e.g. ADBEVideoWidth; use this, not ObjectIDs), `ParamValue` (absent = 0 / false / empty), `ParamMinValue`, `ParamMaxValue`, `ParamType`, `ParamOrdinalValue` (order inside its group), `ParamIsHidden`, `ParamIsDisabled` (the UI greys it: the value is then derived), `ParamAuxValue` (codec name text), `ParamArbData Encoding="base64" Checksum="N"`.
+- 92 parameters in the H.264 Match Source preset (counting groups): 12 audio + 36 video + HDR/VR + multiplexer + captions.
+
+### Parameter map (verified = export + ffprobe unless noted; presets: tests/c6_export/presets/*.epr; dump: `c6_export.py dump X.epr`)
+| identifier | type | meaning / units | allowed | status |
+|---|---|---|---|---|
+| ADBEVideoWidth / ADBEVideoHeight | int | frame size in pixels | 16..16384 / 16..8192 | verified H.264 (640x360 from a 1280x720 sequence), ProRes, DNxHR 1280x720 (preset said 2048x1080: honoured). Ignored when ADBEVideoMatchSource bit 0 is set (see below) |
+| ADBEVideoFPS | int64 | ticks per frame = 254016000000 / fps (25 fps 10160640000, 29.97 8475667200) | 1..254016000000 | NOT honoured: 24, 29.97, 30, 50 in an H.264 preset all exported 25 fps from a 25 fps sequence, in Premiere `export_sequence` and in AME `exportSequence`, also with the param enabled and bit 1 of MatchSource cleared. Frame rate follows the sequence. Change the sequence rate (`set_sequence_frame_rate`) instead: untested |
+| ADBEVideoCodec | int | video codec FourCC: 'avc1' 1635148593 (H.264), ProRes apco 1634755439 Proxy, apcs 1634755443 LT, apcn 1634755438 422, apch 1634755432 HQ, ap4h 1634743400 4444; DNxHR 1096180840 ('AVdh') | | verified for the five ProRes (ffprobe profile Proxy/LT/HQ) |
+| ADBEVideoResolution | int | DNxHR family code (1018 in "DNxHR SQ"); other DNxHR levels not tested | | unverified |
+| ADBEVideoBitrateEncoding | int | H.264/HEVC rate mode, 0..3 | | 1 = average bitrate that follows the target (6 Mbps target gave 5.94 and 6.3 Mbps; 1 and 1.5 Mbps targets gave 0.99 and 1.485). 0 gave 3.6 Mbps and 2 gave 2.5 Mbps at the same 6 Mbps target on this content: not the target. Names of 0/2/3 unverified |
+| ADBEVideoTargetBitrate / ADBEVideoMaxBitrate / ADBEVideoMinBitrate | float | Mbps (megabit per second, decimal) | 0.192..50 (H.264) | Target verified with mode 1 |
+| ADBEVideoQuality | int | JPEG quality (jpeg preset), MOV quality | 0..100 | see JPEG row in Functions (file size) |
+| ADBEVideoBitDepth | int | PNG/TIFF/ProRes bit depth code (8 in PNG/TIFF; 4 in ProRes = ?) | | unverified |
+| ADBEUseAlpha | bool | image sequence with alpha | | unverified |
+| ADBEStillSequence | bool | true = image sequence (one file per frame) | | read only fact |
+| ADBEVideoMPEGProfile / ADBEVideoMPEGProfileLevel | int | H.264 profile code (1 and 3 seen), level x10 (41, 42) | | unverified (the H.264 export ffprobes "High" level 42 with the system preset) |
+| ADBEMPEGKeyframeRate | int | keyframe distance in frames (72 or 90) | 1..300 | unverified |
+| ADBEAudioCodec | int | audio codec FourCC: 1094796064 = 'AAC '; 0 = uncompressed PCM | | verified (AAC in mp4; PCM in wav/aif/mov) |
+| ADBEAudioRatePerSecond | int | sample rate in Hz | 8000..192000 | verified 44100, 48000, 96000 (H.264 AAC, WAV, AIFF, ProRes PCM) |
+| ADBEAudioNumChannels | int | channel count; negative values (down to -51) are layout codes | 1, 2 verified | verified 1 and 2; layouts unverified |
+| ADBEAudioBitrate | int | AAC bitrate in kbit/s per file | 16..640 | verified: 96 -> 93.6 kbit/s |
+| ADBEAudioSampleType | int | PCM sample format: 0 = 8 bit unsigned, 1 = 16 bit, 2 = 24 bit, 3 = 32 bit integer, 4 = 32 bit float | 0..4 | verified in WAV (pcm_u8, s16le, s24le, s32le, f32le) and AIFF (24 bit, 32 bit) |
+| ADBEVideoMatchSource | button + arb data | uint32 bitmask (little endian) in `ParamArbData` base64, with `Checksum`. bit 0 set = frame size follows the sequence; bit 1 = frame rate follows. Values seen: 0x7f (DPX), 0x6000007f (H.264 Match Source), 0xff600000 (QuickTime Match Source), 0x06 (H.264 fixed size), 0x04 (HEVC fixed), 0x1d (ProRes: bit 0 set) | | bit 0 verified: ProRes 0x1d ignores width, with 0x04 honoured; PNG/TIFF/JPEG templates ignore width until their arb data is replaced. Other bits unknown |
+| ADBEAudioChannelConfiguration | arb data | base64 JSON `{"mChannelLayoutVector":[[{"channellabel":100},{"channellabel":101}]],...}`, 100/101 = L/R | | readable, not edited |
+| ADBEExportColorSpace, ADBEVideoGraphicsWhiteLuminance, HDR10 params, ADBEVideoVR*, ADBEDolby_* | various | colour / HDR / VR / Dolby switches | | unverified, left at preset values |
+
+### Checksum of arb data
+`Checksum` of ParamArbData is a 32 bit value, not CRC32/Adler32/MD5/SHA1 of the bytes or of the base64 text (tested). For the 4 byte values seen: 7f000000 -> 546147725, 7f600000 -> 550866317, 06000000 -> 3096284557, 7f640000 -> 550276493, 04000000 -> 2492304781, ff600000 -> 13995405, 1d000000 -> 1418562957. A preset whose MatchSource data was set to 00000000 with the OLD checksum was refused by Premiere ("Unknown Error", export fails); the same edit with a (data, checksum) pair copied from another preset (04000000 / 2492304781) was accepted. So the checksum is checked, or all-zero data is invalid: UNRESOLVED which. The builder only writes pairs that occur in Adobe presets.
+
+## Presets: builder and delivery check (verified 26 Nov 2026)
+Blocking assumption "a hand-edited .epr loads without cache or checksum": TRUE for ParamValue edits. A copy of Adobe's H.264 preset with bitrate/mode edited exported at 0.99 Mbps (original 2.94); `ParamArbData` is the one place with a checksum (see above). PresetID may be replaced by a random GUID and PresetName/PresetComments by plain text: exports worked (builder output exported in Premiere and AME). No preset cache entry is needed: the preset is passed by file path.
+
+    python3 tools/c6_export.py build SPEC.json OUT.epr      # refuses to overwrite
+    python3 tools/c6_export.py check FILE SPEC.json          # ffprobe + loudness; exit 1 on FAIL
+    python3 tools/c6_export.py dump X.epr [-g]               # identifier, type, value, range
+Templates (copies of Adobe system presets, tools/c6_export_templates/<codec>.epr): h264 (High Quality 720 HD), hevc (HD 720p), prores (ProRes 422 LT), dnxhr (SQ 2K 25), wav, aiff, png, tiff, jpeg. Spec keys: `codec` (h264 hevc prores dnxhr wav aiff png tiff jpeg), `width`/`height`, `bitrate_mbps` (+`rate_control` vbr1 default; cbr/vbr2 map to 0/2, semantics unverified), `audio_bitrate_kbps` (AAC), `profile` (proxy lt 422 hq 4444 for prores), `quality` (jpeg 0..100), `sample_rate`, `channels`, `audio_bit_depth` (8 16 24 32 float; wav aiff prores dnxhr), `raw` {identifier: value} for anything else. `fps` is accepted by `check` only: not settable (see ADBEVideoFPS). Check keys: the same plus `duration_s`, `bitrate_tol`, `loudness` {target_lufs, tolerance_lu, max_true_peak_dbfs} (ffmpeg `ebur128=peak=true`).
+
+Each spec value proven by ffprobe on a render of the built preset (Premiere `export_sequence` or AME): see tests/c6_export/specs/*.json and ffprobe_summary.txt.
+| spec | result |
+|---|---|
+| h264 640x360, 1.5 Mbps, AAC 44100 Hz mono 96 kbit/s (preset edited by script) | 640x360, 1.485 Mbps, 44100, 1 ch, aac: PASS |
+| h264 960x540 AAC 48000 2ch, mode 1, target 6 | 960x540, 5.94 Mbps: PASS; mode 0 3.6, mode 2 2.5 Mbps (not target) |
+| prores hq 640x360, PCM 24 bit 48000 2ch (AME) | prores HQ, 640x360, 48000, 2: PASS |
+| dnxhr 1280x720 (template says 2048x1080) | dnxhd DNXHR SQ 1280x720: PASS |
+| wav 24 bit 96000 2ch; wav 16 bit 44100 mono; 8/32 bit/float | pcm_s24le 96000; pcm_s16le 44100 1ch; pcm_u8, pcm_s32le, pcm_f32le: PASS |
+| aiff 24 bit 44100 mono | pcm_s24be 44100 1ch: PASS |
+| png 320x180 (needs the MatchSource pair swap) | 320x180 png frames: PASS; without the swap 1280x720 |
+| tiff 320x180 | tiff 320x180 (swapped); 1280x720 without the swap |
+| jpeg 640x360 quality 30 | mjpeg 640x360; frame 21 KB vs 40 KB at 1280x720 q30 |
+| hevc 640x360 1.5 Mbps | NOT RUN: HEVC export fails on this machine (Premiere Error -1, AME returns false) |
+Loudness: `check` on a 15 s export gave integrated -30.5 LUFS, LRA 0.7, true peak -29.2 dBFS (ffmpeg ebur128); not cross-checked against a second tool.
+
+## Functions
+| function | how captured | what it writes | tool command | status | proof |
+|---|---|---|---|---|---|
+| export_sequence | server call | output file; the project is unchanged | `c6_export.py render` | render | out/*.mp4 (ffprobe_summary.txt) |
+| export_and_verify | called 26 Nov; refused by a recovery flag set by another call | output + ffprobe check by the server. Server-side ffprobe is missing on Windows (export_sequence reports durationVerified false) | none | see Not done | s7.jsonl, s8.jsonl |
+| export_frame | server call, 2.5 s | one PNG, 1280x720, straight alpha (hasAlpha true) | server only | render | fn/frame.png deleted, ffprobe: png 1280x720 |
+| add_to_render_queue, start_batch_encode, encode_file, encode_project_item, export_sequence_job_start, get_export_job_status | not called: they hand off to the AME queue, and the AME route used here is the script (`c6_export.py ame`) | AME queue entries (AME keeps them in its own state, not in the .prproj) | none | not tested | |
+| export_sequence_edl | server call, video track 0, 25 fps | CMX 3600 text, `FROM CLIP NAME` comments: 2 events (00:00:00:00-05:00, 05:00-15:00) matching the 2 clips | server only | readback of text | fn/v1.edl |
+| export_as_fcp_xml | server call | xmeml version 4 file (19 KB), no translation dialog for this sequence | server only | file written, not re-imported | fn/seq.xml |
+| export_omf | server call, 48 kHz 16 bit encapsulated | OMF file 2.9 MB + `seq.omfLog.txt` | server only | file written, not opened | (deleted, 2.9 MB) |
+| export_aaf | server call | nothing: CEP backend has no Sequence.exportAsAAF; needs the UXP bridge (`export_aaf_uxp`), not available here | none | not possible (this host) | s7.jsonl |
+| export_as_project | server call | a gzip .prproj (12.7 KB) holding only the active sequence (project export) | server only | gzip valid; not opened | fn/seq_only.prproj |
+| export_sequence_review_frames, export_sequence_clip_review_frames, export_sequence_marker_review_frames | review frames call failed ("Premiere did not write any review frames") and left the recovery flag; clip/marker variants then not run | N frames as PNG in a folder | none | not possible (failed on this host; not retried per the rules) | s7.jsonl |
+| export_review_markers | not called (writes CSV/JSON from caller-supplied rows; no Premiere state) | CSV or JSON file | none | changes nothing in Premiere | |
+| export_facility_metadata_table | not called (writes an ALE table from supplied rows) | ALE text file | none | changes nothing in Premiere | |
+| delete_preview_files | not called (deletes render cache files) | none in the .prproj | none | not tested | |
+| enqueue_after_effects_render | forbidden by the brief | | | not tested | |
+
+## Rules and traps
+- HEVC export fails here (Premiere `export_sequence`: "Error: -1", AME `exportSequence`: false) with the unmodified system preset; do not try it: the failure leaves HOST_RECOVERY_REQUIRED for every agent.
+- A preset whose ParamArbData was changed without a valid checksum makes Premiere fail the export with "Unknown Error" and sets the recovery flag.
+- Image-sequence exports through `export_sequence` report FAIL ("did not write ...png (No Error)") because the server looks for the exact file name; the frames ARE written as `<stem>NNN.ext` (stem + 3 digits through Premiere; stem + 3 digits through AME: `b_jpeg_q30000.jpg`). Do not treat that FAIL as a failed render. Every frame of a 15 s clip is a file: a TIFF at 1280x720 was 1.4 GB; use a small width and short sequences.
+- Presets whose ADBEVideoMatchSource bit 0 is set (ProRes, PNG, TIFF, JPEG templates, the "Match Source" presets) ignore ADBEVideoWidth/Height. Swap the arb data for a pair from a fixed-size preset (builder does).
+- Frame rate in the preset is ignored; the sequence rate wins.
+- Premiere may switch the active project between your `open_project` and your export (another agent): the tool retries; always open and export in the same run.
+- `scp` of a path with spaces from `C:\Program Files` fails (No such file); copy the preset with PowerShell `Copy-Item -LiteralPath` into your folder first, then scp.
+- AME: Windows paths with backslashes in the .jsx; one launch per AME process; stop the process you started before the next launch.
+
+## Not done
+- export_and_verify: refused while a recovery flag was set (retried once after the lead's reset, result in s8.jsonl if present); the server's ffprobe is missing on Windows, so its verification half probably cannot work here: unverified.
+- HEVC preset, ADBEVideoBitrateEncoding names, frame-rate override (try changing the sequence rate), PNG/TIFF bit depth and alpha, DNxHR other levels (ADBEVideoResolution), H.264 profile/level, the checksum function of ParamArbData, loudness cross-check.
+- OMF, FCP XML and the project export were not opened or imported back. AAF needs the UXP bridge.
+- AME queue functions (add_to_render_queue and others) not called.
+- Windows: the scheduled task `adobe_decode_ame` still exists (registered once, re-registered with -Force per run); delete it when the job is finished: `Unregister-ScheduledTask adobe_decode_ame -Confirm:$false`.

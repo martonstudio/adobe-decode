@@ -4,3 +4,6 @@ BUDGET.md
 __pycache__/
 .DS_Store
 *.pyc
+local/
+premiere-decode/tests/media/
+premiere-decode/tools/c6_export_templates/

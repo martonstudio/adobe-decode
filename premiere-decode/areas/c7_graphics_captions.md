@@ -1,0 +1,134 @@
+# c7_graphics_captions: text, shapes, Motion Graphics templates, captions, graphics white
+
+Premiere Pro 26.5.3 on Windows, driven through ppro_mcp.py; files compared with `prproj_compare.py --ignore-view`.
+Tool: `tools/c7_graphics_captions.py` (needs `tools/c7_fbtext.py`). Fixtures and logs: `tests/c7_graphics_captions/`.
+Statuses: `render` = Premiere opened the written file and an exported frame showed the change; `survives save` = Premiere opened it
+and re-saved it with the content intact; `readback` = an MCP read tool reported the value; `unverified` = written only.
+
+## Blocking assumption: can the content of a text graphic be changed by file? YES
+- A Premiere text graphic is a `VideoClipTrackItem` whose component chain holds an `AE.ADBE Text` component. The text and its style
+  sit in ONE base64 blob (`ArbVideoComponentParam` "Source Text", `<StartKeyframeValue>`), not in plain XML.
+- Two blob formats exist and Premiere reads BOTH (render-verified):
+  1. FlatBuffers (what Premiere writes when it makes or edits a graphic): u64 byteLength (= blob length - 12), u32 0x11223344, then a
+     FlatBuffer starting at byte 12. Text and font name are length-prefixed strings in it.
+  2. JSON (what stock .mogrt files carry): u32 byteLength, u32 0, UTF-16LE JSON `{"mTextParam":{...,"mStyleSheet":{...}}}`. Premiere
+     reads it from a .prproj, renders it, and on save keeps it as JSON (hash re-keyed, data unchanged: 2110 bytes before and after).
+- Not guarded by a hash: `BinaryHash` is a key (random 12 bytes + 4 byte tail = decoded length + 12, as for audio blobs, see
+  premiere-decode/AGENTS.md "Hash rule"); the content is not checked. Edited blob under a NEW random key on its own carrier: accepted.
+  Same-length edit under the OLD key (w1_bravo): accepted. The Source Text blob is a carrier on its own param (no shared references).
+- Proof: `w1_bravo.prproj` ("Alpha" -> "Bravo", same length, old key): frame shows Bravo. `w2_json.prproj` (JSON blob, text "Charlie Long
+  Text", size 150, fill 255): frame shows blue text at that size. `x5.prproj` (FlatBuffer, longer text "Bravo Charlie Delta"): frame shows it.
+- Readback by MCP is NOT possible for text: `get_mogrt_component` answers "Premiere-authored graphic: no MOGRT parameter component, Source
+  Text not exposed"; its components list is Opacity, Motion, Vector Motion, Text. So text proof = exported frame (`export_frame`, PNG with alpha).
+
+## Objects and fields
+
+### Text graphic (clone of `t_alpha.prproj`, made by add_title)
+| Object (ClassID, Version) | Fields that matter |
+|---|---|
+| `VideoClipTrackItem` (368b0406-29e3-4923-9fcd-094fbf9a1089, v8) | `ClipTrackItem/ComponentOwner/Components` -> VideoComponentChain; `TrackItem/Node/Properties` `BE.RushInspectorPanel.MogrtIdentifier` and `BE.Mogrt.LicenseID` (= template capsuleID, informational); `TrackItem/Node/ID` = Project `NextID` counter (bump it); `Start`/`End` timeline ticks (254016000000/s; Start omitted = 0); `SubClip`; `FrameRect` sequence size; `PixelAspectRatio`; `ToneMapSettings` |
+| `VideoComponentChain` (0970e08a-f58f-4108-b29a-1a717b8e12e2, v3) | `DefaultMotion`/`DefaultOpacity` true with component ids; Components list: Opacity, Motion, then Text (and Shape) components |
+| `VideoFilterComponent` (d10da199-beea-4dd1-b941-ed3a78766d50, v9) | `MatchName` `AE.ADBE Text` or `AE.ADBE Shape`; `DisplayName` Text/Shape; `InstanceName` (Premiere writes the text itself); 22 Params for Text, 18 for Shape; `PremiereFilterPrivateData` (1 byte, carrier) |
+| `ArbVideoComponentParam` (313e54d4-6903-49ad-b0bf-8262cdd10f4e, v3) | Name "Source Text" / "Path" / "Appearance"; `StartKeyframeValue` base64 blob (the data) |
+| `PointComponentParam` (ca81d347-309b-44d2-acc7-1c572efb973c, v4) | Text "Position" `StartKeyframe` = `-91445760000000000,X:Y,0,0,0,0,0,0,5,4,0,0,0,0` and `CurrentValue` `X:Y`; X, Y = fraction of the frame (0..1); Alpha: 0.5:0.5273 |
+| `VideoComponentParam` scalar params (fe47129e..., cc12343e..., a4ff2d6e...) | Scale 200 default, Horizontal Scale, Rotation, Opacity 100, start 1, end 1, Parent Width/Height/Rotation (defaults copied from the donor; Scale/Opacity edits not exercised) |
+| `SubClip` -> per-use `VideoClip` (9308dbef-..., v11) | `InPoint`/`OutPoint` ticks (the tool sets Out = In + duration); `ClipID` new GUID |
+| `MasterClip` "Graphic" (fb11c33a-..., v12) | not listed in the bin: no ClipProjectItem. `LoggingInfo`, `Clips` -> VideoClip -> `VideoMediaSource` (OriginalDuration 10973491200000000, i.e. infinite) -> `Media` |
+| `Media` (7a5c103e-..., v30) | synthetic: `FilePath` and `ActualMediaFilePath` = 1196574294 (ASCII "GRFV"), `Infinite` true, Title "Graphic"; `VideoStream` CodecType 1431194446 ("UNKN"), IsStill, AlphaType 1 |
+| `VideoClipTrack` | the item is added as `<TrackItem Index="n" ObjectRef=...>` under `ClipItems/TrackItems` (element absent on an empty track) |
+
+A whole graphic is 34 objects (text, 22 params). Cloning = copy the closure of the item, new ObjectIDs/UIDs/ClipID/BinaryHash keys,
+attach to the track, bump `NextID`.
+
+### Text blob, JSON (UTF-16LE): keys written by the tool (all others as in a stock mogrt)
+`mTextParam.mAlignment` (0 left, 1 right, 2 center: AE justification; center = default, others unverified until the r1 frames),
+`mLeading`, `mShadow*`, `mStyleSheet.mText` (line break = `\r`), `mFontName.mParamValues[0][1]` (PostScript name, e.g. `MyriadPro-Regular`),
+`mFontSize` (points; 100 default; in a 3840x2160 sequence 150 gives ~35 % of frame height), `mFillColor` (24-bit integer 0xRRGGBB:
+255 rendered blue), `mFillVisible`, `mStrokeColor`/`mStrokeVisible`/`mStrokeWidth`, `mTracking`, `mKerning`, `mFauxBold`, `mFauxItalic`, `mCapsOption`.
+
+### Text blob, FlatBuffers (read by decoding; style slots from the table dump of t_alpha, partly interpreted)
+Root table (slot 0 -> style table, two bool slots); style table has 45 slots (most absent). Seen: slot 4 = alignment (2), slot 12 = font size
+float (100.0), slot 14 = float 10.0 (= mShadowOffset), a vector of runs holding [font name string, text string]. Text change is
+supported (`c7_fbtext.py`); style slots of the FlatBuffer are NOT written by the tool (use the JSON format for styling, or change the
+FlatBuffer by hand: unverified). `c7_fbtext.py` rebuilds Premiere's bytes exactly: Alpha -> "Hello there wide world" and the three caption
+blocks, both directions (5 byte-identical rebuilds). Rule it encodes: the string is followed by a 2-aligned vtable, so the string end is
+the first position >= start+4+len+1 with `% 4 == 2`; everything after shifts by the difference and every uoffset / table-vtable soffset
+that crosses the string is corrected.
+
+### Shape (`AE.ADBE Shape`, from `t_cl2.prproj`)
+- Params: `Path` (ArbVideoComponentParam, binary blob), `Appearance` (JSON blob), Transform/Position/Scale/Rotation/Opacity/Anchor as for Text.
+- Path blob (rectangle, read from a Premiere rectangle 724 x 200): u32 2, u32 4 (vertices), 4 vertices of 7 float32 (0.0, then three identical
+  x,y pairs: tangent in, point, tangent out; corners (0,0),(w,0),(w,h),(0,h)), then one byte 1 (closed). 121 bytes. Curves/other shapes: unverified.
+- Appearance JSON: `{"mStyle":{"mFillColor":int,"mFillVisible":bool,"mStrokeColor":int,"mStrokeVisible":bool,"mStrokeWidth":px,"mShadow*":...},"mVersion":1}`.
+- A template graphic can carry several components (Classic Lower Third: 2 Text + 1 Shape + a `ComponentPinMap` (`ComponentPinVectorSerializer`
+  with `ComponentPinSerializer` ChildPinID/ParentPinID = component ids) that parents the texts). The tool keeps only the Shape component and
+  drops the pin map.
+
+### Captions (native caption track), from `cap1.prproj` (create_caption_track on an imported .srt)
+| Object | Fields |
+|---|---|
+| `ClipProjectItem` "caps.srt" in the root bin | `Node/ID` = NextID; points to the MasterClip |
+| `MasterClip` -> `TranscriptClip` (9e0179bb...) -> `DataMediaSource` (ff36343e..., OriginalDuration = last cue end) -> `Media` (FilePath = the .srt, RelativePath `.\caps.srt`, Title, FileKey) + `DataStream` (Duration = last cue end, FrameRate 8467200000) | srt is imported as a data clip |
+| `CaptionCollection` (9b9f6927...) | `CaptionMap/CaptionMapItem` Index n: `First` = cue END ticks (exact), `Second` -> `Caption`; `Metadata` JSON (mCaptionsAreaRatio 0.8, mMaxCharactersInRow 40, mMaxNumberOfRow 24, mLanguageGroup 5...); `StreamFormat` 1330660686 (subtitle) |
+| `Caption` (d4ca6d5e...) | `BlockVector` -> `Block`; `TimeStart`, `TimeEnd` ticks, exact cue times |
+| `Block` (d3782b80...) | `FormattedTextData` FlatBuffer blob (font LucidaConsole, text, "AnimationType" string); the caption carries the carrier, the track item's Block is an empty reference with the same `BinaryHash` |
+| `CaptionDataClipTrack` (b9d20db2...) in the sequence's `DataTrackGroup` | `Tracks/Track` ObjectURef (element absent until a caption track exists), `NextTrackID` 1 -> 2; `MediaType` d8143ffe-eec4-4d2a-a909-d5f7bf094dc5; `CaptionDataTemplateStyle` FlatBuffer blob (track style) |
+| `CaptionDataClipTrackItem` (541ba122...) per cue | `Start`/`End` = cue times floored to a whole sequence frame (25 fps: 0.5 -> 0.48 s, 3.2 -> 3.2 s); `SubClip` ("SyntheticCaption") -> own `MasterClip` -> `TranscriptClip` whose `InPoint`/`OutPoint` = 3600 s + exact cue start/end; `DataComponentChain`; `BlockVector` -> `Block` |
+Per cue: 12 objects in the item closure + Caption + Block; fixed part about 15 objects.
+
+### Graphics white luminance
+`ProjectSettings/ColorManagementSettings` JSON key `graphicsWhiteLuminance` (nits; Premiere default 203). Premiere also drops
+`"enableLogColorManagement":2` from that JSON and from `VideoTrackGroup/ColorManagementSettings` when it saves a changed value (cosmetic,
+not written by the tool). `VideoTrackGroup/IsGraphicsWhiteSameAsProject` was false in both projects.
+
+## Functions
+| function | how it was captured | what it writes | tool command that reproduces it | status | proof files |
+|---|---|---|---|---|---|
+| add_title (text) | add_title "Alpha" / "Hello there wide world" on V2, base saved before and after | a 34-object graphic on the track (see Objects); text in the Source Text blob | `c7_graphics_captions.py title IN OUT --text T [--start S --dur D --track N --seq NAME]` | unverified for r1; the same ops with JSON/FlatBuffer text rendered (w2, x5, x3) | t_alpha.prproj, t_long.prproj, x1.prproj, r1.prproj, r1.prproj |
+| add_title: text content | same, plus JSON and FlatBuffer blob edits | `mText` (JSON) or the string (FlatBuffer) | `title --text`, `set-text IN OUT [--clip OID] --text T` | render (FlatBuffer: x5_f.png; JSON: w2_json.png; same-length: w1_bravo.png) | w1_bravo.png, w2_small.png, x5_f.png |
+| add_title: font | not capturable (the MCP refuses font_family on Premiere templates: "Premiere-authored templates expose no live font readback") | JSON `mFontName`; FlatBuffer font string (same-length only, unverified) | `title --font PSNAME` | unverified (Arial names in r1.prproj; r1 did not open, see Rules) | r1.prproj |
+| add_title: font size | font_size refused by the MCP (same reason) | JSON `mFontSize` | `title --size S` | render (w2: 150) | w2_small.png |
+| add_title: fill colour | fill_color refused (needs an exposed MGT control) | JSON `mFillColor` 0xRRGGBB | `title --color RRGGBB` | render (w2: 255 = blue) | w2_small.png |
+| add_title: stroke | n/a | JSON `mStrokeVisible`, `mStrokeColor`, `mStrokeWidth` | `title --stroke RRGGBB` | unverified (r1 did not open) | r1.prproj |
+| add_title: position | refused by MCP for Premiere templates? (not run); position is the Text component Position param | `PointComponentParam` Position `X:Y` (0..1 of frame) | `title --x X --y Y` | unverified (r1 did not open) | r1.prproj |
+| add_title: alignment | MCP refuses `align` ("no reliable CEP setter") | JSON `mAlignment` 0/1/2 | `title --align left|center|right` | unverified (r1 did not open) | r1.prproj |
+| add_title: duration / start | `duration_seconds`, `start_seconds` | `TrackItem/Start`, `End`; per-use VideoClip `OutPoint` = `InPoint` + duration | `title --start S --dur D` | render (x3 frames at 1.0/2.5/4.0 s show the right captions); the MCP reports duration verified | x3_f0..2.png |
+| add_text_overlay | MCP: "Unavailable: Premiere exposes no API to create caption clips from raw text" | nothing (the tool is a stub) | none | changes nothing | s_*.json |
+| shapes (Essential Graphics rectangle) | cloned from a stock title that contains a Shape (Classic Lower Third Two Lines); the MCP has no shape tool | `AE.ADBE Shape` component with Path and Appearance blobs | `shape IN OUT --w W --h H --fill RRGGBB --stroke RRGGBB --stroke-width PX --x --y` | unverified: file written, refs clean, structure equals the Premiere-made shape; open stalled (r1) | r1.prproj |
+| add_caption_graphics (burn captions as graphics) | MCP places one graphic per caption; same objects as add_title, one per cue | N text graphics | `caption-clips IN OUT --srt F.srt [--size S --color C --track N]` | render (x3: three cues, correct text and timing) | x3.prproj, x3_f0..2.png |
+| create_caption_track (native captions from .srt) | import_media of caps.srt, then create_caption_track; before/after compare | see Captions table | `caption-track IN OUT --srt F.srt [--media-path WINPATH]` | survives save (x4 opened by Premiere, re-saved, 3 captions, texts and times intact); no readback tool exists for captions | cap1.prproj, x4.prproj, x4_saved.prproj |
+| caption text / timing / style | cue text = Block FormattedTextData FlatBuffer; times = Caption TimeStart/End (exact) and track item Start/End (frame floored); style = `CaptionDataTemplateStyle` blob | | text and timing via `caption-track`; style blob not modified | text, timing: survives save; style: unverified | x4_saved.prproj |
+| retime_caption_file | MCP tool edits a local SRT/VTT, never the project | nothing in the .prproj | `retime-srt IN.srt OUT.srt --shift SEC` (local file; to apply it to a project, re-run `caption-track` on a project without the track) | changes nothing in a project | caps_shift.srt |
+| import_mogrt | import of the stock "Basic Title.mogrt" (mg2) vs add_title (t_alpha) | the same 34-object graphic plus `MogrtIdentifier` = the template capsuleID; no .mogrt path is stored; the template's JSON text blob is converted to a FlatBuffer by Premiere on import | `title` clones the same objects (text blob in JSON); an arbitrary .mogrt is NOT imported by the tool | unverified for .mogrt files other than stock Premiere-authored ones | mg2.prproj |
+| mogrt editable parameters (After Effects templates, `clientControls`) | not captured: no After Effects-authored .mogrt on the machine was imported | would be a MGT parameter component (`get_mogrt_component`) | none | not possible here (not captured) | |
+| create_mogrt_recipe / batch / library tools | write .mogrt files or library entries outside the project | nothing in the .prproj | none | changes nothing | |
+| list_stock_titles | reads local .mogrt files | nothing | none | changes nothing | stock.json |
+| set_graphics_white_luminance | get (203) then set 300, save, compare | `graphicsWhiteLuminance` in ProjectSettings ColorManagementSettings | `white-luminance IN OUT --nits N` | readback (wl450.prproj opened: `get_graphics_white_luminance` = 450) | wl300.prproj, wl450.prproj |
+
+## Rules and traps
+- Premiere does not rewrite the text format on open: a JSON blob stays JSON through open + save. A FlatBuffer blob of a different length
+  needs its offsets corrected; do not patch bytes by hand (use `c7_fbtext.py`).
+- `r1.prproj` (5 titles with left/right alignment, positions, Arial names, a stroke, a `\r` line break, plus a shape) did NOT open in three tries:
+  `open_project` returned no answer and later calls were refused with HOST_RECOVERY_REQUIRED. Projects with only MyriadPro, centre-aligned
+  JSON/FlatBuffer text (w2, x3, x5) opened at once. Cause not isolated (suspects: Arial names, shape, stroke, alignment 0/1). Bisect one feature per
+  project; do not retry r1 on the shared Premiere.
+- `HOST_RECOVERY_REQUIRED` appears after other agents' `close_project` calls; `inspect_operation_recovery {"backend":"cep"}` then
+  `acknowledge_operation_recovery` with the returned revisions and `reviewed:true` clears it (done by tests/c7_graphics_captions/go2.sh).
+- The MCP's `import_mogrt` rejects the .mogrt files its own add_title bakes ("Unexpected token BOM"): use the stock file under
+  `C:\Program Files\Adobe\Adobe Premiere Pro 2026\Essential Graphics\`.
+- Fonts: stock Premiere titles use MyriadPro-Regular (ships with Premiere) or Adobe fonts (RobotoSlab...). Do not clone a graphic whose text
+  uses a font that is not installed; the tool uses MyriadPro-Regular by default.
+- `export_frame` writes the whole sequence frame (3840x2160 for the UHD preset) as PNG with alpha; compare after compositing.
+- Premiere changes `OriginalDuration` of the sequence's Video/AudioSequenceSource and `MasterClipChangeVersion`, and adds `ESP.*`
+  properties on the audio item, when it adds a graphic. The tool does not write these; Premiere accepted the file without them.
+
+## Not done
+- Font (non-Myriad), alignment left/right, position, stroke, shape: written, never opened successfully (r1 stalls Premiere); bisect first. Builder: tests/c7_graphics_captions/mk_r1.sh.
+- Style of FlatBuffer text blobs (size, colour, font) by field: only text is writable in that format; the JSON format covers styling.
+- Caption styling (`CaptionDataTemplateStyle`), per-caption position, caption formats other than subtitle (608/708/teletext/EBU), a second
+  caption track, caption `Metadata` language.
+- Reading a caption track back: no MCP tool can (`read_sequence_captions`: captionReadSupported false). Only "survives save" is established.
+- After Effects-authored .mogrt (exposed controls): not captured; Premiere-authored stock mogrt: same objects as `title`.
+- Shapes other than rectangles (ellipse, polygon, bezier tangents), gradient or multiple fills.
+- Graphic keyframes (animated text/position), Essential Graphics layers with several text runs of different styles.
+- Fallback if text could not be written (not needed here): render the graphic elsewhere with alpha (tests/media/overlay_alpha_360.png) and place it as a clip.

@@ -1,0 +1,22 @@
+## Check of the tools together (27 November 2026, Premiere 26.5.3)
+
+Seven of the eight area tools were run one after another on ONE Premiere-made project (two clips on V1/A1 of a UHD sequence), and the result was opened in Premiere once. Every change read back, and the picture change was measured in an export:
+
+| step | command | what Premiere reported |
+|---|---|---|
+| bin | `c1_ingest.py mkbin IN OUT --name LEAD_BIN` | project item `LEAD_BIN`, type bin |
+| sequence marker | `c8_markers_metadata.py add-marker IN OUT --name LEAD --comment check --color 1 --time 2 --seq SEQ1` | marker LEAD at 2 s, colour 1, comment "check", type Comment |
+| video track | `c2a_sequences_tracks.py add-track IN OUT --kind video --name LEADV --seq SEQ1` | fourth video track named LEADV |
+| split | `c2b_cut_editing.py split IN OUT --clip ID --at 10` | the 6-16 s clip is two clips, 6-10 s and 10-16 s, on video and on audio |
+| Motion | `c9_video_effects.py motion IN OUT --clip ID --scale 50 --position 0.75,0.5 --seed <project with an edited Motion>` | Position [0.75, 0.5], Scale 50; in the export the 1280x720 clip covers x 2560-3199, y 900-1259 of the 3840x2160 frame, which is exactly 50 percent centred at 0.75 of the width |
+| audio effect | `c5_audio.py add-fx IN OUT --clip ID --fx peq --template tests/c5_audio/templates/fx_templates.prproj --units --set 'EQ Band 3 Gain=-12'` | Parametric Equalizer on the clip, EQ Band 3 Gain 0.375 (the normalised form of -12 dB) |
+| white luminance | `c7_graphics_captions.py white-luminance IN OUT --nits 450` | graphicsWhiteLuminance 450 |
+| export | `c6_export.py render 'C:\...\X.prproj' NAME.mp4 h264 --local DIR` | H.264 3840x2160, 25 fps, 16.00 s with AAC audio |
+
+The file opened with no "damaged project" refusal. Its 271 objects have no duplicate id and no reference without a target, apart from one entry in the Project's column list that Premiere's own files have too.
+
+Found while doing it:
+- `c9_video_effects.py motion` on a clip whose Motion was never touched fails ("has no effect 'AE.ADBE Motion'") unless `--seed` names a project in which Motion was edited once (`tests/c9_video_effects/m1.prproj`). The big effects seed does not serve for this.
+- `c1_ingest.py mkbin` refuses with "1 dangling refs" when it runs AFTER `c2a add-track` or `c5 add-fx` on the same file; it works when it runs first. Cause not found.
+- `c6_export.py render` takes a bare file name for the output; a full local path is refused by Premiere before anything is exported.
+- Reads through the server answer for whichever sequence is active in Premiere. With several projects open, call `set_active_sequence` first or the answer is about another project.

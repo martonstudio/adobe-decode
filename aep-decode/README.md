@@ -14,9 +14,9 @@ Work in progress. I'm adding features as I go.
 - Set position, scale, rotation and opacity, with keyframes.
 - Change text on text layers.
 - Remove effects.
-- Add Gaussian Blur, Fill, Invert and Tint, even if the project doesn't use them yet.
+- Add any effect that comes with After Effects, and the Cycore (CC) effects, even if the project doesn't use them yet.
 - Render in the background with `aerender` while you keep working.
 
-Tested on macOS with After Effects 2026.
+Tested on macOS with After Effects 2026, on py_aep 0.20.0.
 
 Built on [py_aep](https://github.com/forticheprod/py-aep) by Aurore Delaunay. MIT licence, see `../LICENSE`.

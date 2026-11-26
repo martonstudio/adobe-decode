@@ -11,7 +11,7 @@
   c6_export.py build SPEC.json OUT.epr        (see areas/c6_export.md)
   c6_export.py check FILE SPEC.json
 """
-import json, os, subprocess, sys, tempfile, re
+import json, os, subprocess, sys, tempfile, re, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -55,26 +55,9 @@ def run_steps(steps, log=None):
 
 
 def recover():
-    """HOST_RECOVERY_REQUIRED: inspect and acknowledge inside ONE server session (other agents change the host state between calls)."""
-    sys.path.insert(0, HERE)
-    import ppro_mcp
-    os.environ.update({k: v for k, v in win_env().items() if k.startswith('PPRO_')})
-    with ppro_mcp.Lock():
-        srv = ppro_mcp.Server()
-        try:
-            for _ in range(3):
-                ok, r = srv.call('inspect_operation_recovery', {'backend': 'cep', 'include_snapshot': False}, 90)
-                d = r.get('data', {})
-                if not d.get('recoveryRequired'):
-                    return True
-                ok, r = srv.call('acknowledge_operation_recovery', {
-                    'backend': 'cep', 'expected_recovery_revision': d['recoveryRevision'],
-                    'expected_host_state_revision': d['hostStateRevision'], 'reviewed': True}, 90)
-                if ok:
-                    return True
-        finally:
-            srv.close()
-    return False
+    """HOST_RECOVERY_REQUIRED is a human review step: never acknowledge it from here. Wait 3 minutes; the caller retries (max 5 times)."""
+    print('host recovery required: waiting 180 s for the lead to clear it (never acknowledged by this tool)')
+    time.sleep(180)
 
 
 # ---------------------------------------------------------------- .epr reading
@@ -130,7 +113,7 @@ def winpath_dir(p):
 
 def cmd_batch(a):
     """batch PROJ.prproj JOBS.json --local DIR : JOBS = [{"out": "a.mov", "preset": "x.epr or short name"}, ...].
-    One open_project + export per job (a failed export leaves HOST_RECOVERY_REQUIRED, which is acknowledged before the next job)."""
+    One open_project + export per job (a failed export leaves HOST_RECOVERY_REQUIRED, the tool then waits and retries; it never acknowledges it)."""
     proj, jobs, local = a[0], json.load(open(a[1])), a[a.index('--local') + 1]
     wdir = winpath_dir(proj)
     os.makedirs(local, exist_ok=True)
@@ -144,7 +127,7 @@ def cmd_batch(a):
         steps = [{'tool': 'open_project', 'args': {'path': proj}, 'timeout': 90},
                  {'tool': 'export_sequence', 'timeout': 600, 'args': {
                      'output_path': wdir + '\\' + j['out'], 'preset_path': pr, 'overwrite': True, 'range': j.get('range', 'entire')}}]
-        for _ in range(4):
+        for _ in range(6):
             rc, txt = run_steps(steps, log=lg)
             if 'HOST_RECOVERY_REQUIRED' in txt:
                 recover()
@@ -156,8 +139,6 @@ def cmd_batch(a):
         print(j['out'], 'ok' if not rc else 'FAIL ' + txt.strip().splitlines()[-1][:160])
         stem = os.path.splitext(j['out'])[0]
         subprocess.run(['scp', '-q', 'windows:' + (wdir + '\\' + stem + '*').replace('\\', '/'), local], capture_output=True)
-        if rc:
-            recover()
 
 
 # ---------------------------------------------------------------- builder
@@ -381,10 +362,10 @@ def cmd_render(a):
                   'overwrite': True, 'range': o.range, 'timeout_minutes': o.timeout}, 'timeout': o.timeout * 60})
     os.makedirs(o.local, exist_ok=True)
     lg = os.path.join(o.local, o.out_name + '.log.jsonl')
-    for _ in range(4):  # other agents share Premiere: recovery flags and project switches between our calls
+    for _ in range(6):  # other agents share Premiere: recovery flags and project switches between our calls
         rc, txt = run_steps(steps, log=lg)
         if rc and 'HOST_RECOVERY_REQUIRED' in txt:
-            print('recovery state: acknowledging'); recover()
+            recover()
         elif rc and 'did not open' in txt:
             continue
         else:

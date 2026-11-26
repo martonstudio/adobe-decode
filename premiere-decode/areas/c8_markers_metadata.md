@@ -51,7 +51,21 @@ Arbitrary N (not one of the 8) was not tried: `--argb` writes it, unverified. Ty
 - Index names (from the MCP description, not seen in the file): 0 Violet, 1 Iris, 2 Caribbean, 3 Lavender, 4 Cerulean, 5 Forest, 6 Rose, 7 Mango, 8 Purple, 9 Blue, 10 Teal, 11 Magenta, 12 Tan, 13 Green, 14 Brown, 15 Yellow.
 
 ## Functions
-(filled in below)
+CLI: `python3 tools/c8_markers_metadata.py <op> IN OUT ...` (see its header). Status words as in the brief.
+| function | captured | writes | tool command | status | proof |
+|---|---|---|---|---|---|
+| add sequence marker | add_marker, save before/after (M0 -> M1) | Markers object + Marker object + MarkerOwner on a sequence that had none | `add-marker IN OUT --seq SeqM --time 1 --name N --comment C --color 3 --fps 25` | readback (list_markers) | F1, R_F1 |
+| add several sequence markers, 8 colours, 4 types, unicode and `& < > "` text, range markers | add_marker x8 (M3), add_marker_to_project_item x4 (T1) | as above, one Marker per marker, list sorted by GUID | `add-marker` repeated (`--color 0..7`, `--type`, `--duration`) | readback: names, comments, colour index, type, start, end all as written | F2 (tests/.../build_f.py), s7.log |
+| marker colour index -> number | M3 | `{"color":N}` table above | `--color`, `--argb N` | readback for the 8 indexes; arbitrary N unverified | F2 |
+| marker type Comment/Chapter/Segmentation/WebLink | T1 | mType | `--type` | readback incl. get_sequence_markers_by_type Chapter=1, WebLink=1 | F2 |
+| marker type FlashCuePoint | not creatable via the MCP | - | - | not captured | - |
+| update sequence marker (name, comment, colour, type, time, duration, remove duration) | by file only; Premiere's update_marker not captured | rewrites the DVAMarker text of the existing Marker object | `update-marker IN OUT --guid G [--name --comment --color --type --time --duration --fps]` | readback (name, colour 7, Chapter, start 4.52, end 6.52) | U1, R_U1 |
+| delete sequence marker | by file only | removes Marker object and list entry; empty owner keeps no list element | `delete-marker IN OUT --guid G` | readback (U1 11 left; U2 0 left, opens) | U1, U2 |
+| project item (source clip) marker | add_marker_to_project_item on clipA (M0 -> T2) | list inserted into the existing Markers object of the MasterClip's clip; Marker object added; MasterClipChangeVersion raised by Premiere | `add-marker IN OUT --item clipA_720p25_5s.mp4 ...` | readback (get_clip_markers: name, comment, start, end, colourIndex 2) | F3, R_F3 |
+| marker on a timeline clip | add_marker with node_id needs a valid node id; a wrong id leaves the host in recovery state, so not repeated | in the file a timeline clip's per-use clip shares the source's Markers object (shown by the objects), so no separate store seen | none | not captured | - |
+| colour label, project item | set_color_label x16 on 16 imported stills (L0 -> L1) | Column.PropertyText.Label on ClipProjectItem + asl.clip.label.name on its clips | `color-label IN OUT --item NAME --index 0..15` | readback: G1 (clipB index 9 by file) -> get_color_label 9; clipA 1 and SeqM 5 unchanged | L0, L1, G1, s13.log |
+| colour label, timeline clip | get_color_label/set_color_label with the timeline clip node id: "Item not found" | probably asl.clip.label.* on the per-use clip: unverified | none | not possible through the MCP | s10.log |
+| metadata: set_metadata project packet (LogNote), XMP packet, project panel columns, custom fields | set_metadata LogNote returned `verified` (field readback) in a run whose save failed on a name clash, so no before/after file was kept; the other fields and add_custom_metadata_field were blocked by the recovery lock | field names `Column.Intrinsic.LogNote` etc.; storage place in the file (probably ClipLoggingInfo of the MasterClip, which holds ClipName/in/out/frame rate in M0) not seen | none | not captured. XMP packet writes INTO the media file: deliberately not run | - |
 
 ## Rules and traps
 - A server-side lock `HOST_RECOVERY_REQUIRED` stops every write call of every agent after ANY call whose outcome is unknown (for example `add_marker` with a node_id that does not exist: "Clip not found" + receipt outcome `unknown`). It is shared by all agents. Do not send such calls. Waiting works: other agents clear it. Never replay a call that failed that way.
@@ -60,4 +74,8 @@ Arbitrary N (not one of the 8) was not tried: `--argb` writes it, unverified. Ty
 - The Markers list is rebuilt by sorted GUID; an empty marker set has no list element.
 
 ## Not done
-(filled in below)
+- Metadata (set_metadata fields, custom field schema, project panel columns): the capture run (tests/.../s9b.json) was blocked by the shared HOST_RECOVERY_REQUIRED lock; storage place unknown. Step file is ready.
+- Colour label by file: `color-label` written (G1) and diffs the same as Premiere's own change (only the two name fields), and readback matched. Readback done (s13: index 9). The 16 `asl.clip.label.color` numbers are unknown; Premiere's own set leaves them stale, so the tool does too.
+- Timeline clip markers and labels: the MCP cannot address a timeline clip for these (labels: "Item not found"; add_marker node_id on a wrong id sets the lock). Where Premiere stores a timeline-clip-only marker is unknown.
+- Marker type FlashCuePoint, WebLink URL/frame target, arbitrary colour numbers, unsnapped times: not tested.
+- Premiere's own update_marker / delete_marker not captured (update and delete are proven by readback of file edits only).

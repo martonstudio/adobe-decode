@@ -288,8 +288,43 @@ def op_replace(d, clip, master, in_s=0.0):
     return 'replaced %s by %s: %s' % (clip, master, msg)
 
 
+def op_speed(d, clip, percent, linked=True, keep_order=False):
+    """constant speed. Source range stays (|Out - In|); timeline length = source span / |speed|, snapped to frames.
+    Stored: Clip/PlaybackSpeed (after ClipID) on the per-use clips; reverse = negative speed with InPoint > OutPoint.
+    Layout from FCP-XML imports (SP2_*), see areas/c2b_cut_editing.md."""
+    from c2b_cut_editing_ops import overlaps
+    seq = seq_of_item(d, clip)
+    frame = d.frame_ticks(seq)
+    sp = percent / 100.0
+    if sp == 0:
+        raise SystemExit('speed 0 is not supported')
+    fam = family(d, clip) if linked else [str(clip)]
+    for i in fam:
+        inf = d.item_info(i)
+        span = abs(inf['outp'] - inf['inp'])
+        lo = min(inf['inp'], inf['outp'])
+        hi = lo + span
+        newlen = snap(int(round(span / abs(sp))), frame)
+        ns, ne = inf['start'], inf['start'] + newlen
+        hit = overlaps(d, d.track_of_item(i), set(fam), ns, ne)
+        if hit:
+            raise SystemExit('new length overlaps item %s' % hit)
+        cx = d.get(inf['clip'])
+        cx = re.sub(r'\n\s*<PlaybackSpeed>[^<]*</PlaybackSpeed>', '', cx)
+        a, b = (hi, lo) if (sp < 0 and not keep_order) else (lo, hi)
+        cx = set_in_out(cx, a, b)
+        if sp != 1.0:
+            cx = re.sub(r'(</ClipID>)', lambda m: m.group(1) + '\n\t\t\t<PlaybackSpeed>%s</PlaybackSpeed>' % repr(sp).rstrip('0').rstrip('.') if False else m.group(1) + '\n\t\t\t<PlaybackSpeed>%s</PlaybackSpeed>' % ('%g' % sp), cx, count=1)
+        d.set(inf['clip'], cx)
+        d.set(i, set_times(d.get(i), ns, ne))
+    refresh_seq_duration(d, seq)
+    return 'speed %g percent on %s (timeline length = source span / |speed|)' % (percent, fam)
+
+
 def run(d, a, o):
     clip = a.clip[0] if a.clip else None
+    if a.op == 'speed':
+        return op_speed(d, clip, o.percent, not o.no_linked, o.keep_order)
     if a.op == 'replace':
         return op_replace(d, clip, a.master, a.in_s)
     if a.op in ('lift', 'extract'):

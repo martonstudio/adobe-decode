@@ -18,12 +18,12 @@ Operations (CLIP = ObjectID of a VideoClipTrackItem, see `list`):
   keys        IN OUT --clip C --fx NAME --param P --key SEC:VALUE[:linear|hold|bezier] ...
   add-effect  IN OUT --clip C --fx NAME --seed SEED.prproj [--set PARAM=VALUE ...]
   remove-effect IN OUT --clip C --fx NAME
-  transition  IN OUT --seed SEED.prproj --track N --at SEC --fx NAME [--duration SEC] [--align start|center|end]
+  transition  IN OUT --seed SEED.prproj --fx NAME --clip OUTCLIP --track INCLIP [--duration SEC]   (adjacent clips; --track = incoming clip id)
   (see the module docstrings of each function for details)
 Values: Position/Anchor are fractions of the sequence frame (0..1) written "x:y"; Scale is percent;
 Rotation degrees; Opacity percent; Blend Mode an index (BLEND); Crop percent.
 """
-import gzip, re, sys, os, secrets, base64, uuid
+import gzip, re, sys, os, secrets, base64, uuid, html
 
 TICKS = 254016000000
 NEG = '-91445760000000000'
@@ -99,7 +99,7 @@ def comps(text, cid):
         b = obj(text, r).group(0)
         mn = re.search(r'<MatchName>([^<]*)', b)
         dn = re.search(r'<DisplayName>([^<]*)', b)
-        i = re.search(r'</Params>\s*<ID>(\d+)', b) or re.search(r'<ID>(\d+)</ID>', b)
+        i = re.search(r'(?:</Params>|<Params[^>]*/>|<Component Version="\d+">)\s*<ID>(\d+)', b) or re.search(r'<ID>(\d+)</ID>', b)
         out.append((int(idx), r, mn.group(1) if mn else None, dn.group(1) if dn else None, int(i.group(1)) if i else None))
     return out
 
@@ -119,7 +119,7 @@ def find_comp(text, item_id, fx):
     k = 0
     if '#' in fx:
         fx, k = fx.rsplit('#', 1); k = int(k)
-    hits = [c for c in comps(text, chain_id(text, item_id)) if fx in (c[2], c[3]) or (c[2] and c[2].endswith(' ' + fx))]
+    hits = [c for c in comps(text, chain_id(text, item_id)) if fx in (c[2] and html.unescape(c[2]), c[3] and html.unescape(c[3]))]
     if len(hits) <= k:
         raise SystemExit('clip %s has no effect %r (has: %s)' % (item_id, fx, ', '.join('%s/%s' % (c[3], c[2]) for c in comps(text, chain_id(text, item_id)))))
     return hits[k][1]
@@ -281,7 +281,7 @@ def seed_comp(seed, fx):
     for m in re.finditer(r'\n\t<VideoFilterComponent ObjectID="(\d+)"[^>]*>.*?\n\t</VideoFilterComponent>', seed, re.S):
         x = m.group(0)
         mn = re.search(r'<MatchName>([^<]*)', x); dn = re.search(r'<DisplayName>([^<]*)', x)
-        if fx in (mn and mn.group(1), dn and dn.group(1)):
+        if fx in (mn and html.unescape(mn.group(1)), dn and html.unescape(dn.group(1))):
             return m.group(1)
     raise SystemExit('seed has no video effect ' + fx)
 
@@ -324,7 +324,7 @@ def attach(text, item_id, comp_oid, front=False):
         ch2 = re.sub(r'(<ComponentChain Version="3">)', lambda m: m.group(1) + '\n\t\t\t<Components Version="1">' + body + '\n\t\t\t</Components>', ch, count=1)
     text = text[:cm.start()] + ch2 + text[cm.end():]
     xm = obj(text, comp_oid)
-    return text[:xm.start()] + re.sub(r'(</Params>\s*)<ID>\d+</ID>', lambda m: m.group(1) + '<ID>%d</ID>' % newid, xm.group(0), count=1) + text[xm.end():]
+    return text[:xm.start()] + re.sub(r'(</Params>\s*|<Params[^>]*/>\s*|<Component Version="\d+">\s*)<ID>\d+</ID>', lambda m: m.group(1) + '<ID>%d</ID>' % newid, xm.group(0), count=1) + text[xm.end():]
 
 
 def ensure(text, item_id, fx, seed):
@@ -356,6 +356,44 @@ def remove_comp(text, item_id, comp_oid):
         mm = obj(text, o)
         text = text[:mm.start()] + text[mm.end():]
     return text
+
+
+def add_transition(text, seed, fx, out_clip, in_clip, duration=1.0):
+    """Put a transition between two adjacent VideoClipTrackItems (out_clip ends where in_clip starts).
+    Clones the VideoTransitionTrackItem (and its VideoFilterComponent) of match/display name `fx` from the seed
+    project; Start/End = the cut -/+ the duration split 0.48 / 0.52 (what Premiere wrote for 1 s at 25 fps),
+    Alignment = cut - Start. Adds TailTransition to out_clip and HeadTransition to in_clip."""
+    soid = None
+    for m in re.finditer(r'\n\t<VideoTransitionTrackItem ObjectID="(\d+)"[^>]*>.*?\n\t</VideoTransitionTrackItem>', seed, re.S):
+        mn = re.search(r'<MatchName>([^<]*)', m.group(0)); dn = re.search(r'<DisplayName>([^<]*)', m.group(0))
+        if fx in (html.unescape(mn.group(1)), html.unescape(dn.group(1))):
+            soid = m.group(1); break
+    if soid is None:
+        raise SystemExit('seed has no transition ' + fx)
+    cut = int(re.search(r'<End>(\d+)</End>', obj(text, out_clip).group(0)).group(1))
+    if '<Start>%d</Start>' % cut not in obj(text, in_clip).group(0):
+        raise SystemExit('in_clip does not start where out_clip ends')
+    d = int(round(duration * TICKS))
+    al = int(round(0.48 * d))
+    x = obj(seed, soid).group(0)
+    nid = max_oid(text) + 1
+    comp_ref = re.search(r'<VideoFilterComponent ObjectRef="(\d+)"', x)
+    if comp_ref:
+        text, newc = clone_component(text, seed, comp_ref.group(1))
+        x = re.sub(r'(<VideoFilterComponent ObjectRef=")\d+"', lambda m: m.group(1) + newc + '"', x)
+    nid = max_oid(text) + 1
+    x = re.sub(r'ObjectID="%s"' % soid, 'ObjectID="%d"' % nid, x, count=1)
+    x = re.sub(r'<Start>\d+</Start>', '<Start>%d</Start>' % (cut - al), x)
+    x = re.sub(r'<End>\d+</End>', '<End>%d</End>' % (cut - al + d), x)
+    x = re.sub(r'<Alignment>\d+</Alignment>', '<Alignment>%d</Alignment>' % al, x)
+    text = _append(text, '\n' + x + '\n')
+    for clip, tag in ((out_clip, 'TailTransition'), (in_clip, 'HeadTransition')):
+        m = obj(text, clip); c = m.group(0)
+        sub = re.search(r'(\n\t*)<SubClip ObjectRef="\d+"/>(?:\n\t*<HeadTransition ObjectRef="\d+"/>)?', c)
+        ind = re.match(r'\n\t*', sub.group(0)).group(0)
+        c = c[:sub.end()] + ind + '<%s ObjectRef="%d"/>' % (tag, nid) + c[sub.end():]
+        text = text[:m.start()] + c + text[m.end():]
+    return text, nid
 
 
 # ---- operations -------------------------------------------------------------------------------
@@ -482,6 +520,9 @@ def cli(argv):
             k, v = kv.split('=', 1)
             text = set_static(text, find_param(text, new, k), pval(v))
         msg = 'added %s (component %s) to clip %s' % (a.fx, new, a.clip)
+    elif a.op == 'transition':
+        text, nid = add_transition(text, seed, a.fx, a.clip, a.track, float(a.duration or 1.0))
+        msg = 'transition %s (object %d) between clips %s and %s' % (a.fx, nid, a.clip, a.track)
     elif a.op == 'remove-effect':
         c = find_comp(text, a.clip, a.fx)
         text = remove_comp(text, a.clip, c)

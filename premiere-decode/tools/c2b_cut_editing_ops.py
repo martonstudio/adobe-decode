@@ -189,6 +189,8 @@ def run(d, a, rest):
     p.add_argument('--ripple', action='store_true')
     p.add_argument('--no-linked', action='store_true')
     p.add_argument('--name')
+    p.add_argument('--percent', type=float)
+    p.add_argument('--keep-order', action='store_true')
     p.add_argument('--from', dest='from_s', type=float)
     p.add_argument('--on', action='store_true')
     p.add_argument('--off', action='store_true')

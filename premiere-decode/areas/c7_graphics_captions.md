@@ -84,17 +84,17 @@ not written by the tool). `VideoTrackGroup/IsGraphicsWhiteSameAsProject` was fal
 ## Functions
 | function | how it was captured | what it writes | tool command that reproduces it | status | proof files |
 |---|---|---|---|---|---|
-| add_title (text) | add_title "Alpha" / "Hello there wide world" on V2, base saved before and after | a 34-object graphic on the track (see Objects); text in the Source Text blob | `c7_graphics_captions.py title IN OUT --text T [--start S --dur D --track N --seq NAME]` | render (x1/r1: see Rules) | t_alpha.prproj, t_long.prproj, x1.prproj, r1.prproj, r1_f*.png |
+| add_title (text) | add_title "Alpha" / "Hello there wide world" on V2, base saved before and after | a 34-object graphic on the track (see Objects); text in the Source Text blob | `c7_graphics_captions.py title IN OUT --text T [--start S --dur D --track N --seq NAME]` | unverified for r1; the same ops with JSON/FlatBuffer text rendered (w2, x5, x3) | t_alpha.prproj, t_long.prproj, x1.prproj, r1.prproj, r1.prproj |
 | add_title: text content | same, plus JSON and FlatBuffer blob edits | `mText` (JSON) or the string (FlatBuffer) | `title --text`, `set-text IN OUT [--clip OID] --text T` | render (FlatBuffer: x5_f.png; JSON: w2_json.png; same-length: w1_bravo.png) | w1_bravo.png, w2_small.png, x5_f.png |
-| add_title: font | not capturable (the MCP refuses font_family on Premiere templates: "Premiere-authored templates expose no live font readback") | JSON `mFontName`; FlatBuffer font string (same-length only, unverified) | `title --font PSNAME` | render only if r1 shows it (see Not done); Windows fonts: `ArialMT`, `Arial-BoldMT` | r1_f1.png, r1_f2.png |
+| add_title: font | not capturable (the MCP refuses font_family on Premiere templates: "Premiere-authored templates expose no live font readback") | JSON `mFontName`; FlatBuffer font string (same-length only, unverified) | `title --font PSNAME` | unverified (Arial names in r1.prproj; r1 did not open, see Rules) | r1.prproj |
 | add_title: font size | font_size refused by the MCP (same reason) | JSON `mFontSize` | `title --size S` | render (w2: 150) | w2_small.png |
 | add_title: fill colour | fill_color refused (needs an exposed MGT control) | JSON `mFillColor` 0xRRGGBB | `title --color RRGGBB` | render (w2: 255 = blue) | w2_small.png |
-| add_title: stroke | n/a | JSON `mStrokeVisible`, `mStrokeColor`, `mStrokeWidth` | `title --stroke RRGGBB` | see r1 frame 2 | r1_f2.png |
-| add_title: position | refused by MCP for Premiere templates? (not run); position is the Text component Position param | `PointComponentParam` Position `X:Y` (0..1 of frame) | `title --x X --y Y` | see r1 | r1_f0.png, r1_f1.png |
-| add_title: alignment | MCP refuses `align` ("no reliable CEP setter") | JSON `mAlignment` 0/1/2 | `title --align left|center|right` | see r1 | r1_f0.png, r1_f1.png |
+| add_title: stroke | n/a | JSON `mStrokeVisible`, `mStrokeColor`, `mStrokeWidth` | `title --stroke RRGGBB` | unverified (r1 did not open) | r1.prproj |
+| add_title: position | refused by MCP for Premiere templates? (not run); position is the Text component Position param | `PointComponentParam` Position `X:Y` (0..1 of frame) | `title --x X --y Y` | unverified (r1 did not open) | r1.prproj |
+| add_title: alignment | MCP refuses `align` ("no reliable CEP setter") | JSON `mAlignment` 0/1/2 | `title --align left|center|right` | unverified (r1 did not open) | r1.prproj |
 | add_title: duration / start | `duration_seconds`, `start_seconds` | `TrackItem/Start`, `End`; per-use VideoClip `OutPoint` = `InPoint` + duration | `title --start S --dur D` | render (x3 frames at 1.0/2.5/4.0 s show the right captions); the MCP reports duration verified | x3_f0..2.png |
 | add_text_overlay | MCP: "Unavailable: Premiere exposes no API to create caption clips from raw text" | nothing (the tool is a stub) | none | changes nothing | s_*.json |
-| shapes (Essential Graphics rectangle) | cloned from a stock title that contains a Shape (Classic Lower Third Two Lines); the MCP has no shape tool | `AE.ADBE Shape` component with Path and Appearance blobs | `shape IN OUT --w W --h H --fill RRGGBB --stroke RRGGBB --stroke-width PX --x --y` | see r1 frames (shape on V3) | r1_f*.png |
+| shapes (Essential Graphics rectangle) | cloned from a stock title that contains a Shape (Classic Lower Third Two Lines); the MCP has no shape tool | `AE.ADBE Shape` component with Path and Appearance blobs | `shape IN OUT --w W --h H --fill RRGGBB --stroke RRGGBB --stroke-width PX --x --y` | unverified: file written, refs clean, structure equals the Premiere-made shape; open stalled (r1) | r1.prproj |
 | add_caption_graphics (burn captions as graphics) | MCP places one graphic per caption; same objects as add_title, one per cue | N text graphics | `caption-clips IN OUT --srt F.srt [--size S --color C --track N]` | render (x3: three cues, correct text and timing) | x3.prproj, x3_f0..2.png |
 | create_caption_track (native captions from .srt) | import_media of caps.srt, then create_caption_track; before/after compare | see Captions table | `caption-track IN OUT --srt F.srt [--media-path WINPATH]` | survives save (x4 opened by Premiere, re-saved, 3 captions, texts and times intact); no readback tool exists for captions | cap1.prproj, x4.prproj, x4_saved.prproj |
 | caption text / timing / style | cue text = Block FormattedTextData FlatBuffer; times = Caption TimeStart/End (exact) and track item Start/End (frame floored); style = `CaptionDataTemplateStyle` blob | | text and timing via `caption-track`; style blob not modified | text, timing: survives save; style: unverified | x4_saved.prproj |
@@ -108,8 +108,10 @@ not written by the tool). `VideoTrackGroup/IsGraphicsWhiteSameAsProject` was fal
 ## Rules and traps
 - Premiere does not rewrite the text format on open: a JSON blob stays JSON through open + save. A FlatBuffer blob of a different length
   needs its offsets corrected; do not patch bytes by hand (use `c7_fbtext.py`).
-- The first open of `r1.prproj` (5 titles, a shape, Arial fonts) made `open_project` time out (90 s) twice, Premiere stayed busy for
-  minutes and the next calls were refused with HOST_RECOVERY_REQUIRED; smaller projects (x3, x5, w1, w2) opened at once. See Not done.
+- `r1.prproj` (5 titles with left/right alignment, positions, Arial names, a stroke, a `\r` line break, plus a shape) did NOT open in three tries:
+  `open_project` returned no answer and later calls were refused with HOST_RECOVERY_REQUIRED. Projects with only MyriadPro, centre-aligned
+  JSON/FlatBuffer text (w2, x3, x5) opened at once. Cause not isolated (suspects: Arial names, shape, stroke, alignment 0/1). Bisect one feature per
+  project; do not retry r1 on the shared Premiere.
 - `HOST_RECOVERY_REQUIRED` appears after other agents' `close_project` calls; `inspect_operation_recovery {"backend":"cep"}` then
   `acknowledge_operation_recovery` with the returned revisions and `reviewed:true` clears it (done by tests/c7_graphics_captions/go2.sh).
 - The MCP's `import_mogrt` rejects the .mogrt files its own add_title bakes ("Unexpected token BOM"): use the stock file under
@@ -121,7 +123,7 @@ not written by the tool). `VideoTrackGroup/IsGraphicsWhiteSameAsProject` was fal
   properties on the audio item, when it adds a graphic. The tool does not write these; Premiere accepted the file without them.
 
 ## Not done
-- Font, alignment, position, stroke render proof for r1 (see status in the table; r1_f*.png).
+- Font (non-Myriad), alignment left/right, position, stroke, shape: written, never opened successfully (r1 stalls Premiere); bisect first. Builder: tests/c7_graphics_captions/mk_r1.sh.
 - Style of FlatBuffer text blobs (size, colour, font) by field: only text is writable in that format; the JSON format covers styling.
 - Caption styling (`CaptionDataTemplateStyle`), per-caption position, caption formats other than subtitle (608/708/teletext/EBU), a second
   caption track, caption `Metadata` language.

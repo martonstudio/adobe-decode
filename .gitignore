@@ -6,3 +6,4 @@ __pycache__/
 *.pyc
 local/
 premiere-decode/tests/media/
+premiere-decode/tools/c6_export_templates/

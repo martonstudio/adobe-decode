@@ -545,6 +545,7 @@ def list_clips(text):
 
 # seed used when --seed is not given: the 126-effect inventory project, and a project whose Motion was edited once
 DEFAULT_SEEDS = {'add-effect': 'c9_effects_seed.prproj', 'motion': 'c9_motion_seed.prproj'}
+TRANSITION_SEEDS = ['c9_transitions_seed_a.prproj', 'c9_transitions_seed_b.prproj', 'c9_transitions_seed_c.prproj']
 
 def cli(argv):
     import argparse
@@ -632,7 +633,20 @@ def cli(argv):
             text = set_static(text, find_param(text, new, k), pval(v))
         msg = 'added %s (component %s) to clip %s' % (a.fx, new, a.clip)
     elif a.op == 'transition':
-        text, nid = add_transition(text, seed, a.fx, a.clip, a.track, float(a.duration or 1.0))
+        if seed is None:
+            # no --seed: the three Premiere-made seeds hold all 153 transitions between them; use the first that has fx
+            for name in TRANSITION_SEEDS:
+                try:
+                    s = load(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'seeds', name))
+                    text2, nid = add_transition(text, s, a.fx, a.clip, a.track, float(a.duration or 1.0))
+                    text = text2; break
+                except SystemExit as e:
+                    if not str(e).startswith('seed has no transition'):
+                        raise
+            else:
+                raise SystemExit('no seed has transition ' + a.fx)
+        else:
+            text, nid = add_transition(text, seed, a.fx, a.clip, a.track, float(a.duration or 1.0))
         msg = 'transition %s (object %d) between clips %s and %s' % (a.fx, nid, a.clip, a.track)
     elif a.op == 'reverse':
         text = reverse_clip(text, a.clip, float(a.speed or 1.0))

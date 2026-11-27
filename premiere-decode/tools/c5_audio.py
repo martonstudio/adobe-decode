@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fxcodec as fx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_TEMPLATE = os.path.join(HERE, '..', 'tests', 'c5_audio', 'templates', 'fx_templates.prproj')
+DEFAULT_TEMPLATE = os.path.join(HERE, '..', 'seeds', 'c5_fx_templates.prproj')
 
 
 def chain_id_of(text, item):

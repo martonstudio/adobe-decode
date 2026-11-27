@@ -13,14 +13,15 @@
 
 Python 3 standard library only. IN is never written; OUT must not exist. Every op prints one line.
 The graphic objects are copied from a DONOR project that Premiere itself wrote (a project whose
-timeline holds a graphic made by add_title, default: tests/c7_graphics_captions/t_alpha.prproj;
-shapes: t_cl2.prproj). The base project stays the one Premiere made. See areas/c7_graphics_captions.md.
+timeline holds a graphic made by add_title, default: seeds/c7_t_alpha.prproj;
+shapes: seeds/c7_t_cl2.prproj; captions: seeds/c7_cap1.prproj). The base project stays the one Premiere made.
+See areas/c7_graphics_captions.md.
 """
 import sys as _s; _s.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 import argparse, base64, gzip, json, os, re, struct, sys, uuid, secrets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TESTS = os.path.join(HERE, '..', 'tests', 'c7_graphics_captions')
+SEEDS = os.path.join(HERE, '..', 'seeds')
 TICKS = 254016000000
 
 # ---- file io (text level, bytes we do not touch stay as they are) -----------------------------
@@ -272,7 +273,7 @@ def seq_frame(t, tg_id):
     return int(m.group(1)), int(m.group(2))
 
 def donor_path(name):
-    return os.path.join(TESTS, name)
+    return os.path.join(SEEDS, 'c7_' + name)
 
 # ---- operations -------------------------------------------------------------------------------------
 def set_blob_param(x, param_name, raw):

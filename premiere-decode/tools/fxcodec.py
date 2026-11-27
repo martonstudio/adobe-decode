@@ -793,7 +793,7 @@ FX_NAMES = {'peq': '8edcd326', 'geq': '3792d46f', 'dynamics': '1eee85a7', 'dynpr
             'highpass': 'Internal Highpass', 'lowpass': 'Internal Lowpass', 'channelvolume': 'Internal Channel Volume',
             'deesser': 'ffbe710f', 'multiband': '3981e750', 'denoise': 'c6762838', 'dereverb': 'aeb0b5ea', 'vocalenhancer': '82882adc',
             'volume': 'Internal Volume'}
-DEFAULT_TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates', 'fx_templates.prproj')
+DEFAULT_TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'seeds', 'c5_fx_templates.prproj')
 
 def _trk(v):
     return int(v) if v.isdigit() else v

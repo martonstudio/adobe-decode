@@ -437,6 +437,9 @@ def list_clips(text):
                 print('      %d %r = %s%s' % (pi, pn, v, ('  keys=%d' % kf.group(1).count(';')) if kf else ''))
 
 
+# seed used when --seed is not given: the 126-effect inventory project, and a project whose Motion was edited once
+DEFAULT_SEEDS = {'add-effect': 'c9_effects_seed.prproj', 'motion': 'c9_motion_seed.prproj'}
+
 def cli(argv):
     import argparse
     ap = argparse.ArgumentParser(prog='c9_video_effects.py')
@@ -459,6 +462,8 @@ def cli(argv):
         raise SystemExit('OUT.prproj required')
     if os.path.exists(a.out):
         raise SystemExit('refusing to overwrite ' + a.out)
+    if not a.seed and a.op in DEFAULT_SEEDS:
+        a.seed = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'seeds', DEFAULT_SEEDS[a.op])
     seed = load(a.seed) if a.seed else None
     msg = ''
     if a.op == 'set':

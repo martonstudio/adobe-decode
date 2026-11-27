@@ -18,6 +18,9 @@ Operations (CLIP = ObjectID of a VideoClipTrackItem, see `list`):
   keys        IN OUT --clip C --fx NAME --param P --key SEC:VALUE[:linear|hold|bezier] ...
   add-effect  IN OUT --clip C --fx NAME --seed SEED.prproj [--set PARAM=VALUE ...]
   remove-effect IN OUT --clip C --fx NAME
+  reverse     IN OUT --clip TRACKITEM [--speed S]    play backwards (run once per video and per audio track item)
+  interp      IN OUT --clip TRACKITEM --mode 0|1|2   time interpolation: 0 frame sampling, 1 frame blending, 2 optical flow
+  remap       IN OUT --clip TRACKITEM --key TIMELINE_SEC:SOURCE_SEC ...   Time Remapping keyframes (video; audio is not remapped)
   transition  IN OUT --seed SEED.prproj --fx NAME --clip OUTCLIP --track INCLIP [--duration SEC]   (adjacent clips; --track = incoming clip id)
   (see the module docstrings of each function for details)
 Values: Position/Anchor are fractions of the sequence frame (0..1) written "x:y"; Scale is percent;
@@ -374,7 +377,7 @@ def add_transition(text, seed, fx, out_clip, in_clip, duration=1.0):
     if '<Start>%d</Start>' % cut not in obj(text, in_clip).group(0):
         raise SystemExit('in_clip does not start where out_clip ends')
     d = int(round(duration * TICKS))
-    al = int(round(0.48 * d))
+    al = int(round(0.48 * d)) - 2726   # Premiere wrote 121927677274 for 1 s at 25 fps (frame-grid offset; other durations unverified)
     x = obj(seed, soid).group(0)
     nid = max_oid(text) + 1
     comp_ref = re.search(r'<VideoFilterComponent ObjectRef="(\d+)"', x)
@@ -393,7 +396,110 @@ def add_transition(text, seed, fx, out_clip, in_clip, duration=1.0):
         ind = re.match(r'\n\t*', sub.group(0)).group(0)
         c = c[:sub.end()] + ind + '<%s ObjectRef="%d"/>' % (tag, nid) + c[sub.end():]
         text = text[:m.start()] + c + text[m.end():]
+    text = _list_in_track(text, out_clip, nid)
     return text, nid
+
+
+def _list_in_track(text, out_clip, nid):
+    """Add the transition to the TransitionItems list of the VideoClipTrack that holds out_clip. Without this
+    entry Premiere opens the file but ignores the transition (no effect in the render)."""
+    for m in re.finditer(r'\n\t<VideoClipTrack ObjectUID=.*?\n\t</VideoClipTrack>', text, re.S):
+        tr = m.group(0)
+        if not re.search(r'<TrackItem Index="\d+" ObjectRef="%s"/>' % out_clip, tr):
+            continue
+        ti = re.search(r'(<TransitionItems Version="\d+">)(\n\t*)(<TrackItems Version="1">.*?</TrackItems>)?', tr, re.S)
+        if ti is None:
+            raise SystemExit('track has no TransitionItems')
+        if ti.group(3):
+            ind = re.search(r'\n(\t*)<TrackItem ', ti.group(3)).group(1)
+            ids = re.findall(r'ObjectRef="(\d+)"', ti.group(3))
+            ids.append(str(nid))
+            start = lambda o: int(re.search(r'<Start>(\d+)</Start>', obj(text, o).group(0)).group(1))
+            ids.sort(key=start)
+            body = ''.join('\n%s<TrackItem Index="%d" ObjectRef="%s"/>' % (ind, i, o) for i, o in enumerate(ids))
+            new_items = '<TrackItems Version="1">' + body + '\n' + ind[:-1] + '</TrackItems>'
+            tr2 = tr[:ti.start(3)] + new_items + tr[ti.end(3):]
+        else:
+            ind = ti.group(2)[1:]
+            new_items = '\n%s<TrackItems Version="1">\n%s\t<TrackItem Index="0" ObjectRef="%d"/>\n%s</TrackItems>' % (ind, ind, nid, ind)
+            tr2 = tr[:ti.end(1)] + new_items + tr[ti.end(1):]
+        return text[:m.start()] + tr2 + text[m.end():]
+    raise SystemExit('out_clip %s is not on a video track' % out_clip)
+
+
+def reverse_clip(text, item_id, speed=1.0):
+    """Play a clip backwards (video or audio track item). Premiere's layout (render-verified): the per-use
+    VideoClip/AudioClip gets <PlaybackSpeed>+speed</PlaybackSpeed> and <PlayBackwards>true</PlayBackwards>
+    (NEGATIVE speed freezes on the last frame, a missing PlayBackwards renders black), and InPoint/OutPoint
+    are positions on the REVERSED media: In' = D - Out, Out' = D - In with D = OriginalDuration of the source.
+    The track item Start/End are not changed (length = |Out - In| / speed)."""
+    it = obj(text, item_id)
+    if it is None:
+        raise SystemExit('no track item ' + item_id)
+    sub = re.search(r'<SubClip ObjectRef="(\d+)"', it.group(0)).group(1)
+    clip = re.search(r'<Clip ObjectRef="(\d+)"', obj(text, sub).group(0)).group(1)
+    m = obj(text, clip); c = m.group(0)
+    src = re.search(r'<Source ObjectRef="(\d+)"', c).group(1)
+    d = int(re.search(r'<OriginalDuration>(\d+)', obj(text, src).group(0)).group(1))
+    i_in = re.search(r'<InPoint>(-?\d+)</InPoint>', c); i_out = re.search(r'<OutPoint>(-?\d+)</OutPoint>', c)
+    if not (i_in and i_out) or 'PlayBackwards' in c:
+        raise SystemExit('clip has no In/Out or is already reversed')
+    a, b = int(i_in.group(1)), int(i_out.group(1))
+    c = c.replace(i_in.group(0), '<InPoint>%d</InPoint>' % (d - b)).replace(i_out.group(0), '<OutPoint>%d</OutPoint>' % (d - a))
+    c = re.sub(r'\s*<PlaybackSpeed>[^<]*</PlaybackSpeed>', '', c)
+    ind = re.search(r'\n(\t*)<ClipID>', c).group(1)
+    c = re.sub(r'(</ClipID>)', lambda mm: mm.group(1) + '\n%s<PlaybackSpeed>%s</PlaybackSpeed>\n%s<PlayBackwards>true</PlayBackwards>' % (ind, '%g' % abs(speed), ind), c, count=1)
+    return text[:m.start()] + c + text[m.end():]
+
+
+def set_time_interpolation(text, item_id, mode):
+    """Time interpolation of a clip (Frame Sampling 0, Frame Blending 1, Optical Flow 2): the per-use VideoClip gets
+    <TimeInterpolationType>N</TimeInterpolationType> after </Clip> (captured: set_frame_blend / set_time_interpolation,
+    absent = Frame Sampling)."""
+    it = obj(text, item_id)
+    sub = re.search(r'<SubClip ObjectRef="(\d+)"', it.group(0)).group(1)
+    clip = re.search(r'<Clip ObjectRef="(\d+)"', obj(text, sub).group(0)).group(1)
+    m = obj(text, clip); c = m.group(0)
+    if not c.startswith('\n\t<VideoClip '):
+        raise SystemExit('track item %s is not a video clip' % item_id)
+    c = re.sub(r'\n\t\t<TimeInterpolationType>\d+</TimeInterpolationType>', '', c)
+    if mode:
+        c = c.replace('\n\t\t</Clip>' if False else '\t\t</Clip>\n', '\t\t</Clip>\n\t\t<TimeInterpolationType>%d</TimeInterpolationType>\n' % mode, 1)
+    return text[:m.start()] + c + text[m.end():]
+
+
+def time_remap(text, item_id, keys):
+    """Time Remapping by keyframes. keys = [(timeline_seconds_in_clip, source_seconds)] (type 6 = linear). Captured
+    from an FCP XML import (Time Remap, graphdict): the per-use VideoClip gets <TimeRemapping ObjectRef> (after Source)
+    -> TimeRemapping (ace5148e v2) -> Keyframes -> TimeComponentParam (278ae1f9 v9, Name Speed; the VALUE is the
+    SOURCE time in seconds, the key time is ticks from the clip start; UpperBound = source duration in seconds).
+    The track item End is set to Start + last key time, In = 0, Out = source duration (as Premiere wrote it)."""
+    it = obj(text, item_id)
+    sub = re.search(r'<SubClip ObjectRef="(\d+)"', it.group(0)).group(1)
+    clip = re.search(r'<Clip ObjectRef="(\d+)"', obj(text, sub).group(0)).group(1)
+    m = obj(text, clip); c = m.group(0)
+    if not c.startswith('\n\t<VideoClip ') or '<TimeRemapping ' in c:
+        raise SystemExit('not a video clip, or it already has Time Remapping')
+    src = re.search(r'<Source ObjectRef="(\d+)"', c).group(1)
+    d = int(re.search(r'<OriginalDuration>(\d+)', obj(text, src).group(0)).group(1))
+    keys = sorted(keys)
+    tr = max_oid(text) + 1; kp = tr + 1
+    kf = ''.join('%d,%.24f,6,0,0,0,0,0;' % (int(round(t * TICKS)), v) for t, v in keys)
+    xml = ('\n\t<TimeRemapping ObjectID="%d" ClassID="ace5148e-9c9b-40ed-9f82-64cb67308464" Version="2">\n\t\t<Keyframes ObjectRef="%d"/>\n\t</TimeRemapping>\n'
+           '\n\t<TimeComponentParam ObjectID="%d" ClassID="278ae1f9-ab7b-4dff-a53c-21029a399a9d" Version="9">\n\t\t<Name>Speed</Name>\n'
+           '\t\t<LowerBound>0</LowerBound>\n\t\t<UpperBound>%s</UpperBound>\n'
+           '\t\t<StartKeyframe>%s,%.24f,0,0,0,0,0,0</StartKeyframe>\n\t\t<Keyframes>%s</Keyframes>\n\t\t<CurrentValue>0</CurrentValue>\n'
+           '\t\t<ParameterID>-1</ParameterID>\n\t</TimeComponentParam>\n') % (tr, kp, kp, '%g' % (d / TICKS), NEG, keys[0][1], kf)
+    c = re.sub(r'(<Source ObjectRef="\d+"/>)', lambda mm: mm.group(1) + '\n\t\t\t<TimeRemapping ObjectRef="%d"/>' % tr, c, count=1)
+    c = re.sub(r'<InPoint>-?\d+</InPoint>', '<InPoint>0</InPoint>', c)
+    c = re.sub(r'<OutPoint>-?\d+</OutPoint>', '<OutPoint>%d</OutPoint>' % d, c)
+    text = text[:m.start()] + c + text[m.end():]
+    text = _append(text, xml)
+    it = obj(text, item_id); x = it.group(0)
+    st = re.search(r'<Start>(\d+)</Start>', x)
+    end = (int(st.group(1)) if st else 0) + int(round(keys[-1][0] * TICKS))
+    x = re.sub(r'<End>\d+</End>', '<End>%d</End>' % end, x, count=1)
+    return text[:it.start()] + x + text[it.end():]
 
 
 # ---- operations -------------------------------------------------------------------------------
@@ -453,7 +559,7 @@ def cli(argv):
     ap.add_argument('--bottom'); ap.add_argument('--feather')
     ap.add_argument('--key', action='append', default=[])
     ap.add_argument('--seed'); ap.add_argument('--set', action='append', default=[])
-    ap.add_argument('--track'); ap.add_argument('--at'); ap.add_argument('--duration'); ap.add_argument('--align')
+    ap.add_argument('--speed'); ap.add_argument('--track'); ap.add_argument('--at'); ap.add_argument('--duration'); ap.add_argument('--align')
     a = ap.parse_args(argv)
     text = load(a.inp)
     if a.op == 'list':
@@ -528,6 +634,15 @@ def cli(argv):
     elif a.op == 'transition':
         text, nid = add_transition(text, seed, a.fx, a.clip, a.track, float(a.duration or 1.0))
         msg = 'transition %s (object %d) between clips %s and %s' % (a.fx, nid, a.clip, a.track)
+    elif a.op == 'reverse':
+        text = reverse_clip(text, a.clip, float(a.speed or 1.0))
+        msg = 'reversed clip %s at speed %s' % (a.clip, a.speed or 1)
+    elif a.op == 'interp':
+        text = set_time_interpolation(text, a.clip, int(a.mode))
+        msg = 'time interpolation %s on clip %s' % (a.mode, a.clip)
+    elif a.op == 'remap':
+        text = time_remap(text, a.clip, [tuple(float(x) for x in k.split(':')) for k in a.key])
+        msg = 'time remapping %s on clip %s' % (' '.join(a.key), a.clip)
     elif a.op == 'remove-effect':
         c = find_comp(text, a.clip, a.fx)
         text = remove_comp(text, a.clip, c)

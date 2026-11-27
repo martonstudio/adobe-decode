@@ -14,6 +14,7 @@ reference resolves, and prints one line saying what changed. Bytes of untouched 
   c2b_cut_editing.py delete IN OUT --clip ID [--ripple] [--no-linked]
   c2b_cut_editing.py unlink IN OUT --clip ID
   c2b_cut_editing.py link   IN OUT --clip ID --clip ID2 [...]
+  c2b_cut_editing.py paste  IN OUT --clip SRC --clip TARGET       (paste attributes: target gets SRC's effect chain)
   c2b_cut_editing.py enable IN OUT --clip ID --on|--off
   c2b_cut_editing.py rename IN OUT --clip ID --name TEXT
   c2b_cut_editing.py duplicate IN OUT --clip ID --to SEC [--vtrack N] [--atrack N]

@@ -322,7 +322,8 @@ def op_title(a):
     t, new, remap = clone_graphic(t, dt, item, start, end, track)
     comps = [r for r in closure(t, new) if objects(t)[r][0] == 'VideoFilterComponent' and '<MatchName>AE.ADBE Text</MatchName>' in get(t, r)]
     h = [t]
-    set_text(h, comps[0], a)
+    if not a.noedit:   # --noedit: keep the donor template's text blob and style (then change the text with set-text)
+        set_text(h, comps[0], a)
     t = h[0]
     t = fix_clip_range(t, new, a.dur)
     bad = check_refs(t, since=base_max)

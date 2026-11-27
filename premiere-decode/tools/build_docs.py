@@ -55,6 +55,9 @@ def status_of(row):
     if len(cells) < 5:
         return "other"
     s = cells[4].lower()
+    lead = re.match(r"(render|readback)\b", s)
+    if lead and "unverified" not in s and "not opened" not in s and "not captured" not in s:
+        return lead.group(1)              # "written" in a proof note does not make it unverified
     for key, name in STATUS:
         if key in s:
             return name

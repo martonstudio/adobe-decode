@@ -197,7 +197,12 @@ def _duck_run(text, a):
     out = []
     for k in keys:
         if not out or k[0] > out[-1][0] or (k[0] == out[-1][0] and k[1] != out[-1][1]): out.append(k)
-    return fx.set_clip_level(text, a.clip, keys=out), 'ducking %d windows on clip %s (%d keys)' % (len(a.window), a.clip, len(out))
+    text, _ = materialize(text, a.clip, fx.load(DEFAULT_TEMPLATE))   # a clip straight from Premiere has no explicit Volume component to key
+    text = fx.set_clip_level(text, a.clip, keys=out)
+    cx = fx.obj(text, fx._volume_comp(text, a.clip)).group(0)   # a cloned Level param carries IsTimeVarying false: Premiere then ignores the keys
+    pm = fx.obj(text, [p for p in fx.comp_params(text, cx) if p[2] == 'Level'][0][1])
+    text = text[:pm.start()] + pm.group(0).replace('<IsTimeVarying>false</IsTimeVarying>', '<IsTimeVarying>true</IsTimeVarying>') + text[pm.end():]
+    return text, 'ducking %d windows on clip %s (%d keys)' % (len(a.window), a.clip, len(out))
 
 
 OPS = {'fade': (_fade_args, _fade_run), 'mute-track': (_mute_args, _mute_run), 'duck': (_duck_args, _duck_run)}   # name -> (add_arguments(parser), run(text, args) -> (text, message))

@@ -177,6 +177,36 @@ def op_link(d, clips):
     return 'linked %s in Link %d' % (clips, lid)
 
 
+def op_paste(d, src, tgt):
+    """Paste attributes: the target item gets a copy of the source item's component chain
+    (every referenced object cloned under new ObjectIDs; the old target chain is deleted)."""
+    if d.tag(src) != d.tag(tgt):
+        raise SystemExit('source and target must be the same track type')
+    ref = lambda i: re.search(r'<Components ObjectRef="(\d+)"', d.get(i)).group(1)
+    sch, tch = ref(src), ref(tgt)
+    seen, todo = [], [sch]
+    while todo:
+        k = todo.pop()
+        if k in seen:
+            continue
+        seen.append(k)
+        todo += re.findall(r'ObjectRef="(\d+)"', d.get(k))
+    new = {k: str(d.new_id()) for k in seen}
+    for k in seen:
+        x = d.get(k)
+        x = re.sub(r'(<\w+ ObjectID=")%s(")' % k, lambda m: m.group(1) + new[k] + m.group(2), x, count=1)
+        x = re.sub(r' ObjectUID="[^"]*"', lambda m: ' ObjectUID="%s"' % uuid.uuid4(), x, count=1)
+        x = re.sub(r'ObjectRef="(\d+)"', lambda m: 'ObjectRef="%s"' % new.get(m.group(1), m.group(1)), x)
+        d.append(x)
+    d.set(tgt, d.get(tgt).replace('<Components ObjectRef="%s"' % tch, '<Components ObjectRef="%s"' % new[sch], 1))
+    old = [tch]
+    for r in re.findall(r'ObjectRef="(\d+)"', d.get(tch)):
+        old.append(r)
+    for k in old:
+        d.delete(k)
+    return 'pasted attributes %s -> %s (%d objects cloned, %d old deleted)' % (src, tgt, len(seen), len(old))
+
+
 def run(d, a, rest):
     p = argparse.ArgumentParser()
     p.add_argument('--to', type=float)
@@ -206,6 +236,8 @@ def run(d, a, rest):
         return op_unlink(d, clip)
     if a.op == 'link':
         return op_link(d, a.clip)
+    if a.op == 'paste':
+        return op_paste(d, a.clip[0], a.clip[1])
     try:
         import c2b_cut_editing_more as M
     except ImportError:

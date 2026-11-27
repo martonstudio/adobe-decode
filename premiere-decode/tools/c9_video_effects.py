@@ -18,6 +18,11 @@ Operations (CLIP = ObjectID of a VideoClipTrackItem, see `list`):
   keys        IN OUT --clip C --fx NAME --param P --key SEC:VALUE[:linear|hold|bezier] ...
   add-effect  IN OUT --clip C --fx NAME --seed SEED.prproj [--set PARAM=VALUE ...]
   remove-effect IN OUT --clip C --fx NAME
+  remove-keys IN OUT --clip C --fx NAME --param P (--at SEC | --start S --end E)   remove keyframes (static again when none left)
+  remove-all-effects IN OUT --clip C       every effect except Motion and Opacity
+  copy-effect IN OUT --src SRCCLIP --clip DSTCLIP --fx NAME     clone the effect with its values onto another clip
+  copy-values IN OUT --src SRCCLIP --clip DSTCLIP --fx NAME     copy the values onto the same effect of the target
+  remove-transition IN OUT --track TRANSITION_OBJECT_ID   (see list-transitions IN)
   reverse     IN OUT --clip TRACKITEM [--speed S]    play backwards (run once per video and per audio track item)
   interp      IN OUT --clip TRACKITEM --mode 0|1|2   time interpolation: 0 frame sampling, 1 frame blending, 2 optical flow
   remap       IN OUT --clip TRACKITEM --key TIMELINE_SEC:SOURCE_SEC ...   Time Remapping keyframes (video; audio is not remapped)
@@ -281,6 +286,7 @@ def clone_component(text, seed, comp_oid):
 
 def seed_comp(seed, fx):
     """find a component by match or display name in any chain of the seed; returns oid."""
+    fx = html.unescape(fx)   # names from the JSON inventories are XML-escaped (&amp;)
     for m in re.finditer(r'\n\t<VideoFilterComponent ObjectID="(\d+)"[^>]*>.*?\n\t</VideoFilterComponent>', seed, re.S):
         x = m.group(0)
         mn = re.search(r'<MatchName>([^<]*)', x); dn = re.search(r'<DisplayName>([^<]*)', x)
@@ -502,6 +508,99 @@ def time_remap(text, item_id, keys):
     return text[:it.start()] + x + text[it.end():]
 
 
+def remove_keys(text, param_oid, at=None, start=None, end=None):
+    """Remove keyframes of a parameter: the key at time `at` (seconds, +-1 ms), or every key with start <= time <= end.
+    When no key is left, IsTimeVarying and Keyframes are removed (the param is static again; StartKeyframe stays).
+    Returns (text, number of keys removed)."""
+    m = obj(text, param_oid)
+    x = m.group(0)
+    kf = re.search(r'<Keyframes>([^<]*)</Keyframes>', x)
+    if not kf:
+        raise SystemExit('parameter %s has no keyframes' % param_oid)
+    ents = [e for e in kf.group(1).split(';') if e]
+    lo, hi = (at - 0.001, at + 0.001) if at is not None else (start, end)
+    keep = [e for e in ents if not (lo <= int(e.split(',')[0]) / TICKS <= hi)]
+    n = len(ents) - len(keep)
+    if keep:
+        x = x[:kf.start()] + '<Keyframes>' + ''.join(e + ';' for e in keep) + '</Keyframes>' + x[kf.end():]
+    else:
+        x = re.sub(r'\s*<IsTimeVarying>[^<]*</IsTimeVarying>', '', x)
+        x = re.sub(r'\s*<Keyframes>[^<]*</Keyframes>', '', x)
+    return text[:m.start()] + x + text[m.end():], n
+
+
+def remove_all_comps(text, item_id):
+    """Remove every component of the clip's chain except Motion and Opacity (Premiere's remove_all_effects keeps them)."""
+    n = 0
+    for idx, c, mn, dn, i in comps(text, chain_id(text, item_id)):
+        if mn in ('AE.ADBE Motion', 'AE.ADBE Opacity'):
+            continue
+        text = remove_comp(text, item_id, c); n += 1
+    return text, n
+
+
+def copy_effect(text, src_item, dst_item, fx):
+    """Copy the effect `fx` of clip src_item to clip dst_item (a clone of the component with its values, appended to the chain)."""
+    c = find_comp(text, src_item, fx)
+    text, new = clone_component(text, text, c)
+    return attach(text, dst_item, new), new
+
+
+def copy_values(text, src_item, dst_item, fx):
+    """Copy the static values (StartKeyframe value field) of the effect `fx` on src_item onto the same-named parameters
+    of the effect `fx` on dst_item (which must already have it)."""
+    sc, dc = find_comp(text, src_item, fx), find_comp(text, dst_item, fx)
+    n = 0
+    for (i, so, nm), (j, do, nm2) in zip(params(text, sc), params(text, dc)):
+        sv = re.search(r'<StartKeyframe>([^<]*)', obj(text, so).group(0))
+        if not sv:
+            continue
+        dm = obj(text, do); dx = dm.group(0)
+        dk = re.search(r'<StartKeyframe>([^<]*)</StartKeyframe>', dx)
+        if not dk:
+            continue
+        t = dk.group(1).split(','); t[1] = sv.group(1).split(',')[1]
+        dx = dx[:dk.start()] + '<StartKeyframe>' + ','.join(t) + '</StartKeyframe>' + dx[dk.end():]
+        text = text[:dm.start()] + dx + text[dm.end():]; n += 1
+    return text, n
+
+
+def remove_transition(text, tid):
+    """Remove a VideoTransitionTrackItem: its object (and own VideoFilterComponent + params), the Head/TailTransition refs
+    on the clips, and the entry in the track's TransitionItems (the TrackItems element goes when the list is empty)."""
+    tid = str(tid)
+    m = obj(text, tid); x = m.group(0)
+    if not x.lstrip().startswith('<VideoTransitionTrackItem'):
+        raise SystemExit('%s is not a VideoTransitionTrackItem' % tid)
+    comp = re.search(r'<VideoFilterComponent ObjectRef="(\d+)"', x)
+    text = text[:m.start()] + text[m.end():]
+    text = re.sub(r'\n\t*<(?:Head|Tail)Transition ObjectRef="%s"/>' % tid, '', text)
+    for tm in re.finditer(r'<TransitionItems Version="\d+">\s*(<TrackItems Version="1">.*?</TrackItems>)', text, re.S):
+        blk = tm.group(1)
+        if not re.search(r'ObjectRef="%s"' % tid, blk):
+            continue
+        ids = [r for r in re.findall(r'ObjectRef="(\d+)"', blk) if r != tid]
+        ind = re.search(r'\n(\t*)<TrackItem ', blk).group(1)
+        if ids:
+            new = '<TrackItems Version="1">' + ''.join('\n%s<TrackItem Index="%d" ObjectRef="%s"/>' % (ind, i, o) for i, o in enumerate(ids)) + '\n' + ind[:-1] + '</TrackItems>'
+            text = text[:tm.start(1)] + new + text[tm.end(1):]
+        else:
+            text = text[:tm.start(1)] + text[tm.end(1):]
+        break
+    if comp:
+        for o in [comp.group(1)] + [p[1] for p in params(text, comp.group(1))]:
+            mm = obj(text, o)
+            text = text[:mm.start()] + text[mm.end():]
+    return text
+
+
+def list_transitions(text):
+    for m in re.finditer(r'\n\t<VideoTransitionTrackItem ObjectID="(\d+)"[^>]*>.*?\n\t</VideoTransitionTrackItem>', text, re.S):
+        x = m.group(0)
+        g = lambda t: (re.search(r'<%s>([^<]*)' % t, x) or [None, ''])[1]
+        print('transition %s %s start=%s end=%s' % (m.group(1), g('DisplayName'), g('Start'), g('End')))
+
+
 # ---- operations -------------------------------------------------------------------------------
 def pval(s):
     s = s.strip()
@@ -561,10 +660,13 @@ def cli(argv):
     ap.add_argument('--key', action='append', default=[])
     ap.add_argument('--seed'); ap.add_argument('--set', action='append', default=[])
     ap.add_argument('--speed'); ap.add_argument('--track'); ap.add_argument('--at'); ap.add_argument('--duration'); ap.add_argument('--align')
+    ap.add_argument('--src'); ap.add_argument('--start'); ap.add_argument('--end')
     a = ap.parse_args(argv)
     text = load(a.inp)
     if a.op == 'list':
         list_clips(text); return
+    if a.op == 'list-transitions':
+        list_transitions(text); return
     if not a.out:
         raise SystemExit('OUT.prproj required')
     if os.path.exists(a.out):
@@ -657,6 +759,23 @@ def cli(argv):
     elif a.op == 'remap':
         text = time_remap(text, a.clip, [tuple(float(x) for x in k.split(':')) for k in a.key])
         msg = 'time remapping %s on clip %s' % (' '.join(a.key), a.clip)
+    elif a.op == 'remove-keys':
+        c = find_comp(text, a.clip, a.fx)
+        text, n = remove_keys(text, find_param(text, c, a.param), at=float(a.at) if a.at is not None else None,
+                              start=float(a.start) if a.start is not None else None, end=float(a.end) if a.end is not None else None)
+        msg = 'removed %d keys of %s %s on clip %s' % (n, a.fx, a.param, a.clip)
+    elif a.op == 'remove-all-effects':
+        text, n = remove_all_comps(text, a.clip)
+        msg = 'removed %d effects from clip %s' % (n, a.clip)
+    elif a.op == 'copy-effect':
+        text, new = copy_effect(text, a.src, a.clip, a.fx)
+        msg = 'copied %s from clip %s to clip %s (component %s)' % (a.fx, a.src, a.clip, new)
+    elif a.op == 'copy-values':
+        text, n = copy_values(text, a.src, a.clip, a.fx)
+        msg = 'copied %d parameter values of %s from clip %s to clip %s' % (n, a.fx, a.src, a.clip)
+    elif a.op == 'remove-transition':
+        text = remove_transition(text, a.track)
+        msg = 'removed transition object %s' % a.track
     elif a.op == 'remove-effect':
         c = find_comp(text, a.clip, a.fx)
         text = remove_comp(text, a.clip, c)

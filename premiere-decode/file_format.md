@@ -108,6 +108,23 @@ Sequence project chain (one sequence = 62 objects when empty): ClipProjectItem -
 - Shared Premiere: a timed-out or failed MCP call sets "recovery required" for ALL callers (`HOST_RECOVERY_REQUIRED`). Fix inside one session: `inspect_operation_recovery {backend: cep}` then `acknowledge_operation_recovery` with the returned revisions and `reviewed: true` (stale revisions are refused: do both calls in one server process, as `runspec.py` does).
 - `set_work_area` reports failure when the bar is off but writes the points; `set_sequence_pixel_aspect_ratio` and `set_track_states` solo are refused by the host.
 
+## Sequence audio settings and Bars and Tone (a4)
+
+Tool: `tools/c2a_sequences_tracks_audio.py` (template data in `c2a_sequences_tracks_audio_templates.json`). Tests: `tests/c2a_sequences_tracks/a4_*` (a4_base = Premiere-made, one stereo clip on A1, 4 audio tracks; a4_tw51 / twmc / twmono / tw44 / twbars = Premiere-made twins; a4_my* = tool-made). Windows folder `C:\adobe_decode\a4\`.
+
+| Function | What it writes | Command | Status | Proof |
+|---|---|---|---|---|
+| channel type stereo -> 5.1 / multichannel / mono (also back to stereo) | master AudioMixTrack `<ChannelType>` (2 / 3 / 0; stereo = absent); every audio track: Panner object replaced in place (5.1 StereoTo51PanProcessor with 4 params Left-Right, Front-Rear, Center %, LFE dB, output labels 100..105; multichannel StereoTo16ChannelPanProcessor v2 with DirectPanProcessor + Matrix `[[0,[0]],[1,[1]]]`, 32 output labels 0; mono StereoToMonoPanProcessor, no params, param objects deleted), new track ObjectUID, new numeric track `ID` from `NextTrackID`, `NextTrackID` += track count, new AudioTrack GUID, `CM.KeyframeMode` removed; mono also: sequence master AudioClip layout `[{"channellabel":0}]`, second SecondaryContentItem and its SecondaryContent deleted | `channel-type IN OUT --seq N --type mono|stereo|5.1|multichannel` | readback: Premiere 26.5.3 opened the 5.1, multichannel and mono files made from a 26.x base, sequence active, tracks listed. The channel type value is not readable (see traps; render also tried: not possible). File-level: prproj_compare against the Premiere-made twin shows the same object counts and only IDs/GUIDs, ClipID, ESP.* clip tags, MasterClipChangeVersion, and (my files keep) track `MZ.TrackTargeted` that Premiere dropped | a4_tw51/a4_my51, a4_twmc/a4_mymc, a4_twmono/a4_mymono.2 |
+| channel type back to stereo | same objects restored (panner with 1 Balance param, ChannelType removed, mono master clip two channels) | same, `--type stereo` | readback: Premiere 26.5.3 opened the 5.1-to-stereo file (k7_ct_back), sequence active, 3 audio tracks, clips as in the base; channel type value not readable (see traps); prproj_compare of back-converted file against a4_base: same objects, only NextTrackID/IDs differ | a4_back_* |
+| sequence sample rate | AudioTrackGroup FrameRate and the per-track / chain / fader / meter FrameRate (c2a `set-audio-rate`, called by this tool) | `sample-rate IN OUT --seq N --hz 44100` | readback: sampleRateHz 44100 after reopening my file, same as the Premiere-made twin a4_tw44 | a4_tw44n, a4_my44n |
+| create_bars_and_tone | 17 objects cloned from a Premiere-made capture (ClipProjectItem "Bars and Tone", MasterClip, VideoClip, AudioClip, Video/AudioMediaSource, Media with FilePath `1111577171`, streams, chain, logging, channel serializers) with new ObjectIDs / UIDs / ClipIDs; item `<ID>` from Project NextID (then +1); entry in the root bin Items; `--seconds S` sets the clip OutPoints to a whole number of 29.97 frames | `bars-tone IN OUT [--seconds S]` | readback: list_project_items shows "Bars and Tone", get_project_item_info frameRate 29.97, outPoint 4.9716 (default) and 3.003 (`--seconds 3`) | a4_twbars, a4_mybars, a4_mybars3 |
+
+Traps and limits (a4):
+- `inspect_sequence_av_settings.channelType` reports 1 after reopening a saved file even for the Premiere-made twins (5.1, multichannel, mono): it shows the live value only after `set_sequence_audio_settings` in the same session. So the channel type cannot be read back from a reopened file with this server; the proof is the open + the twin comparison. Sample rate does read back after reopen.
+- Several open projects share the sequence id (copies of one base): use unique sequence names (`rename-seq`) before `set_active_sequence`, otherwise the name may resolve in another open project.
+- Bars and Tone: width, height and timebase of the capture are the server default (29.97, pixel aspect 1.2121); other sizes are not scripted (the Media ImporterPrefs / ModificationState are binary blobs copied verbatim from Premiere, `FilePath` is a Premiere-internal number, not reproduced for other settings). Adding two Bars and Tone items gives both the same FilePath: unverified.
+- Not copied: Premiere's `ESP.*` (Essential Sound "sfx" tag) properties on the clip item after a channel-type change; the file opens without them (unverified whether the panel differs).
+
 # Cut editing: clips on the timeline
 
 Source: `areas/c2b_cut_editing.md`.
@@ -376,7 +393,7 @@ Colour index -> N (index as in the MCP `color` / `color_index`; readback of all 
 | 5 | White | 4294967295 | ffffffff |
 | 6 | Blue | 4294741314 | fffc8d42 |
 | 7 | Cyan | 4292277273 | ffd6f419 |
-Arbitrary N (not one of the 8) was not tried: `--argb` writes it, unverified. Types carry no extra fields: a WebLink has no URL/target field in what the MCP can write (Premiere's UI has them: not captured).
+Arbitrary N (not one of the 8): `--argb` writes it; Premiere's marker read returns colour index -1 for it (tried 4 values, c8_markers_metadata/w8_argb2.prproj). Types carry no extra fields: a WebLink has no URL/target field in what the MCP can write (Premiere's UI has them: not captured).
 
 ### Colour label (project item and its clips)
 - `ClipProjectItem/ProjectItem/Node/Properties/Column.PropertyText.Label` = `BE.Prefs.LabelColors.<i>`, i = 0..15 (set_color_label index).

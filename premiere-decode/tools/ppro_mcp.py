@@ -6,6 +6,8 @@ thing, save, then compare the files (prproj_compare.py).
     ppro_mcp.py tools OUT.json                    save the server's tool list (names, arguments)
     ppro_mcp.py call TOOL ['{"json": "args"}'] [--timeout S]
     ppro_mcp.py run STEPS.json [--log LOG.jsonl]  run a list of calls in one server process
+    --project FILE (or PPRO_MCP_PROJECT): open FILE first, inside the lock, so the calls act on it
+    even when other callers switched Premiere's active project in between
 
 STEPS.json is a list of {"tool": name, "args": {...}, "timeout": seconds, "allow_fail": bool}.
 `run` stops at the first failed step unless that step has allow_fail. Exit code 0 = all ok.
@@ -215,6 +217,9 @@ def main(argv):
     timeout = 60.0
     if "--timeout" in argv:
         i = argv.index("--timeout"); timeout = float(argv[i + 1]); del argv[i:i + 2]
+    project = os.environ.get("PPRO_MCP_PROJECT") or None
+    if "--project" in argv:
+        i = argv.index("--project"); project = argv[i + 1]; del argv[i:i + 2]
     log = None
     if "--log" in argv:
         i = argv.index("--log"); log = argv[i + 1]; del argv[i:i + 2]
@@ -230,6 +235,13 @@ def main(argv):
     with Lock():
         s = Server()
         try:
+            first = argv[2] if argv[1] == "call" else (json.load(open(argv[2])) or [{}])[0].get("tool")
+            if project and first not in ("create_project", "open_project"):
+                # other callers may have switched Premiere's active project since our last call
+                ok, body = s.call("open_project", {"path": project}, 120)
+                if not ok:
+                    print(json.dumps({"error": "--project: " + json.dumps(body)[:300]}))
+                    return 1
             if argv[1] == "call":
                 ok, body = s.call(argv[2], json.loads(argv[3]) if len(argv) > 3 else {}, timeout)
                 print(json.dumps(body))

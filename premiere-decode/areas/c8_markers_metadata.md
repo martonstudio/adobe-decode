@@ -41,7 +41,7 @@ Colour index -> N (index as in the MCP `color` / `color_index`; readback of all 
 | 5 | White | 4294967295 | ffffffff |
 | 6 | Blue | 4294741314 | fffc8d42 |
 | 7 | Cyan | 4292277273 | ffd6f419 |
-Arbitrary N (not one of the 8) was not tried: `--argb` writes it, unverified. Types carry no extra fields: a WebLink has no URL/target field in what the MCP can write (Premiere's UI has them: not captured).
+Arbitrary N (not one of the 8): `--argb` writes it; Premiere's marker read returns colour index -1 for it (tried 4 values, c8_markers_metadata/w8_argb2.prproj). Types carry no extra fields: a WebLink has no URL/target field in what the MCP can write (Premiere's UI has them: not captured).
 
 ### Colour label (project item and its clips)
 - `ClipProjectItem/ProjectItem/Node/Properties/Column.PropertyText.Label` = `BE.Prefs.LabelColors.<i>`, i = 0..15 (set_color_label index).
@@ -56,7 +56,7 @@ CLI: `python3 tools/c8_markers_metadata.py <op> IN OUT ...` (see its header). St
 |---|---|---|---|---|---|
 | add sequence marker | add_marker, save before/after (M0 -> M1) | Markers object + Marker object + MarkerOwner on a sequence that had none | `add-marker IN OUT --seq SeqM --time 1 --name N --comment C --color 3 --fps 25` | readback (list_markers) | F1, R_F1 |
 | add several sequence markers, 8 colours, 4 types, unicode and `& < > "` text, range markers | add_marker x8 (M3), add_marker_to_project_item x4 (T1) | as above, one Marker per marker, list sorted by GUID | `add-marker` repeated (`--color 0..7`, `--type`, `--duration`) | readback: names, comments, colour index, type, start, end all as written | F2 (tests/.../build_f.py), s7.log |
-| marker colour index -> number | M3 | `{"color":N}` table above | `--color`, `--argb N` | readback for the 8 indexes; arbitrary N unverified | F2 |
+| marker colour index -> number | M3 | `{"color":N}` table above | `--color`, `--argb N` | readback: 8 palette indexes read back as written. Non-palette N (4294901760, 4278255360, 4278190335, 4286595104) opened and read back through list_markers and get_full_sequence_info as color/colorIndex -1 (not snapped to a palette entry, not reset to another colour; name, time, type unchanged); control marker --color 3 in the same file read 3. Whether Premiere keeps N internally cannot be read (no getter returns N) | F2, c8_markers_metadata/w8_argb2.prproj, rd2.jsonl |
 | marker type Comment/Chapter/Segmentation/WebLink | T1 | mType | `--type` | readback incl. get_sequence_markers_by_type Chapter=1, WebLink=1 | F2 |
 | marker type FlashCuePoint | not creatable via the MCP | - | - | not captured | - |
 | update sequence marker (name, comment, colour, type, time, duration, remove duration) | by file only; Premiere's update_marker not captured | rewrites the DVAMarker text of the existing Marker object | `update-marker IN OUT --guid G [--name --comment --color --type --time --duration --fps]` | readback (name, colour 7, Chapter, start 4.52, end 6.52) | U1, R_U1 |

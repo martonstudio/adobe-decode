@@ -575,6 +575,8 @@ def set_clip_level(text, item_id, db=None, keys=None):
         kf = sorted((int(round(s * TPS)), db_to_level(d)) for s, d in keys); v0 = kf[0][1]
     else:
         kf = None; v0 = db_to_level(db)
+    import c5_audio   # clip straight from Premiere (default chain, no <Components>): explicit Volume + Channel Volume first, else the new component is orphaned
+    text, _ = c5_audio.materialize(text, item_id, load(c5_audio.DEFAULT_TEMPLATE))
     comp = _volume_comp(text, item_id)
     if comp is None:
         nid = max_oid(text) + 1; cid, mid, lid = str(nid), str(nid + 1), str(nid + 2)

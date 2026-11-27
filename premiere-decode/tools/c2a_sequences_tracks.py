@@ -20,7 +20,7 @@ Operations (see areas/c2a_sequences_tracks.md for status of each):
     set-zero-point   --seconds S
     set-display      [--video CODE] [--audio CODE]
     rename-seq       --name TEXT
-    dup-seq          --name TEXT                              (clone of the sequence with new ids and GUIDs)
+    dup-seq          --name TEXT [--in SEC] [--out SEC]      (clone of the sequence with new ids and GUIDs; --in/--out keep only that range, like create_subsequence)
     delete-seq
 """
 import gzip, os, re, sys, uuid, secrets
@@ -344,6 +344,61 @@ def seq_set(doc, seq):
     return cpi, master, keep, idx
 
 
+def trim_copy(doc, mp, items, newseq, a):
+    """dup-seq with --in / --out (seconds): the copy holds only that range, as create_subsequence does with a sequence in/out
+    set. Track items get Start/End shifted by -in and cut to the range; their Video/AudioClip InPoint moves by the cut-off head,
+    OutPoint = InPoint + new duration; the copy's MZ.ZeroPoint = in, MZ.WorkOutPoint = out - in, no MZ.InPoint/OutPoint."""
+    lo = int(round(float(a.get('in') or 0) * TPS))
+    seqb = doc.body(newseq)
+    hi = int(round(float(a['out']) * TPS)) if a.get('out') is not None else int(re.search(r'<MZ\.WorkOutPoint>(\d+)<', seqb).group(1))
+    if hi <= lo:
+        raise SystemExit('--out must be after --in')
+    n = 0
+    for k, tag in items:
+        if tag not in ('VideoClipTrackItem', 'AudioClipTrackItem'):
+            continue
+        nk = mp[k]
+        b = doc.body(nk)
+        st = re.search(r'<TrackItem Version="4">.*?</TrackItem>', b, re.S).group(0)
+        s_ = re.search(r'<Start>(-?\d+)</Start>', st)
+        s0 = int(s_.group(1)) if s_ else 0
+        e0 = int(re.search(r'<End>(-?\d+)</End>', st).group(1))
+        if e0 <= lo or s0 >= hi:
+            raise SystemExit('refusing: track item %s lies outside the range (dropping items is not implemented)' % nk)
+        if re.search(r'<(?:Speed|Reverse|TimeRemap)', b):
+            raise SystemExit('refusing: track item %s has speed / time remap' % nk)
+        ns, ne = max(s0, lo) - lo, min(e0, hi) - lo
+        st2 = re.sub(r'\n\t*<Start>-?\d+</Start>', '', st)
+        ind = re.search(r'\n(\t*)<End>', st2).group(1)
+        if ns:
+            st2 = st2.replace('\n%s<End>' % ind, '\n%s<Start>%d</Start>\n%s<End>' % (ind, ns, ind), 1)
+        st2 = re.sub(r'<End>-?\d+</End>', '<End>%d</End>' % ne, st2)
+        doc.sub(nk, lambda x: x.replace(st, st2, 1))
+        sub = re.search(r'<SubClip ObjectRef="(\d+)"', b).group(1)
+        clip = re.search(r'<Clip ObjectRef="(\d+)"', doc.body(sub)).group(1)
+        head = max(s0, lo) - s0
+
+        def fclip(c):
+            i = re.search(r'<InPoint>(-?\d+)</InPoint>', c)
+            i0 = int(i.group(1)) if i else 0
+            ni = i0 + head
+            if i:
+                c = c.replace(i.group(0), '<InPoint>%d</InPoint>' % ni, 1)
+            else:
+                c = re.sub(r'(<Source ObjectRef="\d+"/>)', lambda m: m.group(1) + '\n\t\t\t<InPoint>%d</InPoint>' % ni, c, count=1)
+            o = '<OutPoint>%d</OutPoint>' % (ni + ne - ns)
+            return re.sub(r'<OutPoint>-?\d+</OutPoint>', o, c, count=1) if '<OutPoint>' in c else c.replace('<InPoint>', o + '\n\t\t\t<InPoint>', 1)
+        doc.sub(clip, fclip)
+        n += 1
+
+    def fseq(b):
+        b = re.sub(r'\n\t*<MZ\.(?:InPoint|OutPoint)>[^<]*</MZ\.(?:InPoint|OutPoint)>', '', b)
+        b = set_prop(b, 'MZ.ZeroPoint', lo)
+        return set_prop(b, 'MZ.WorkOutPoint', hi - lo)
+    doc.sub(newseq, fseq)
+    return n
+
+
 def op_dup_seq(doc, a):
     """clone a sequence with its project item. --from FILE takes the sequence out of ANOTHER project (new-seq: a sequence
     without media, used as a template); then the target's root bin receives the item."""
@@ -401,6 +456,8 @@ def op_dup_seq(doc, a):
     if not a.get('from'):
         doc.t = doc.t.replace('<NextID>%d</NextID>' % nodeid, '<NextID>%d</NextID>' % (nodeid + 1), 1)
     doc.append(''.join(out))
+    if a.get('in') is not None or a.get('out') is not None:
+        trim_copy(doc, mp, [(k, idx[k].group(1)) for k in keep], mp[seq], a)
     new_cpi = mp[cpi]
     for m in TOP.finditer(doc.t):
         if (m.group(1) in ('RootProjectItem', 'BinProjectItem') and ('ObjectURef="%s"' % cpi) in m.group(0) and not a.get('from')) or (a.get('from') and m.group(1) == 'RootProjectItem'):
@@ -426,12 +483,18 @@ def op_delete_seq(doc, a):
     for k, m in idx.items():
         if k in gone:
             continue
-        for r in REF.findall(m.group(0)):
+        body = m.group(0)
+        if m.group(1) == 'Project':
+            # the Project's <Column Index ObjectRef> list holds stale ids of column objects Premiere never writes; they only
+            # collide with real object ids, so they are not references into the sequence (they are dropped below)
+            body = re.sub(r'<Column Index="\d+" ObjectRef="\d+"/>', '', body)
+        for r in REF.findall(body):
             if r in gone and not (m.group(1) in ('RootProjectItem', 'BinProjectItem') and r == cpi):
                 raise SystemExit('refusing: %s %s still refers to %s (%s)' % (m.group(1), k[:8], r[:8], idx[r].group(1)))
     for k in keep:
         m = doc.find(k)
         doc.t = doc.t[:m.start()] + doc.t[m.end():]
+    doc.t = re.sub(r'\n\t*<Column Index="\d+" ObjectRef="(\d+)"/>', lambda m: '' if m.group(1) in gone else m.group(0), doc.t)
     for m in TOP.finditer(doc.t):
         if m.group(1) in ('RootProjectItem', 'BinProjectItem') and ('ObjectURef="%s"' % cpi) in m.group(0):
             def rm(b):

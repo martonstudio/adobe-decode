@@ -3,6 +3,7 @@
 Working rules for Premiere jobs, for the human directing the work and the AI coding agent doing it. Read before any .prproj work. Add what you learn as rules and constraints, not narrative. File-format notes and tools: [premiere-decode/AGENTS.md](premiere-decode/AGENTS.md). Folder layout and file naming are in [studio-setup.md](studio-setup.md): one studio's example, adapt it.
 
 ## Working with the user
+- Open a project in the Premiere version that made it: a newer version stops on a modal conversion dialog that the MCP cannot see or answer (Premiere 2027 opening a 2026 file, 27 Nov 2026: the open call hung 15 minutes). Read the version first: `<MZ.BuildVersion.Modified>` (last save) and `<MZ.BuildVersion.Created>` near the top of the gunzipped XML, e.g. `26.5.3x7` = Premiere 2026. Open in another version only when the user asks for it.
 - The user wants real .prproj files, never FCP7 XML or other interchange formats.
 - Audio mixes are rendered by Premiere, never rebuilt with ffmpeg: the user will use effects ffmpeg can't match. Swapping a finished mix onto a picture render with ffmpeg ("restripe", picture stream copied, audio replaced) is fine.
 - Media Encoder has no AppleScript but does run scripts from the shell (see below); Premiere has no AppleScript `do script`. Timeline edits go by file edit or the Premiere MCP, exports through the MCP or Media Encoder; never through a self-built hidden bridge.

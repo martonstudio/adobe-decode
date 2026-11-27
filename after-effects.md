@@ -121,7 +121,7 @@ The user asks for this every now and then. Do all of these, and report each one:
 - Keys from `set_value_at_time` + Bezier ease get auto-Bezier spatial paths that overshoot: zero the spatial tangents, or keep keys linear and ease with expressions.
 - Scaling a camera null whose anchor is far off-screen shoves everything sideways: put zoom on a separate null pinned to the frame centre.
 - 3D Y rotation on a layer hinged at its left edge: negative swings into the screen (it hides behind anything just behind it).
-- Render queue items made by `py_aep` have no output path. Use `aerender -comp <name> -output <file>`.
+- Render queue items made by `py_aep` get an output path through `OutputModule.file`: backslashes, and the folder must exist (forward slashes fail with error 6662). Apply an output module template before setting `file` (the template replaces the path). `aerender -project <file>` with no `-comp` then renders the queue. `aerender -comp <name> -output <file>` also works. Verified on AE 2026 aerender, py_aep 0.20.0.
 - `aerender -s/-e` take frame numbers. The exit code means nothing; check for `Finished composition`.
 - Two renders decoding camera raw at once crash.
 - Setting `layer.start_time` moves every keyframe of that layer by the same amount (the inserting-time recipe relies on it). Never re-time a layer to relink it to a trimmed file: animated shots freeze or vanish while still shots look fine. Put the offset inside a wrapper comp instead.

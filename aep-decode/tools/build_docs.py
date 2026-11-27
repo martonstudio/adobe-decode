@@ -91,15 +91,15 @@ def main():
             "The function list is the writable attributes and the methods of the After Effects scripting objects for the "
             "project, items, sources, layers, properties, keyframes, effects, masks, text, markers, import options and the "
             "render queue (After Effects Scripting Guide, `areas/_checklist.json`). The route is `py_aep` 0.20.0. "
-            "No After Effects was run to make this table: each status comes from what `after-effects.md` and `AGENTS.md` record.",
+            "Each row was proven on Windows: `py_aep` wrote the value into a new After Effects 2026 project, `aerender` 2026 (26.5.3) rendered that file, and the frames were measured with ffmpeg/ffprobe (work files are named in the proof cell, relative to the run folder).",
             "",
             "Status words, as each area used them:",
-            "- render: a file written by the route was rendered by `aerender` (After Effects opened it) and the result was checked.",
+            "- render: a file written by the route was rendered by `aerender` (After Effects opened it) and the result was measured against a control render without the value. Values a picture does not show directly were read by After Effects itself: an expression on a probe layer turns the value into a pixel level.",
             "- readback: After Effects opened a file written by the route and reported the value.",
-            "- unverified: `py_aep` can write it, but no run is recorded, or only a `py_aep` re-parse.",
+            "- unverified: `py_aep` can write it, but no run is recorded, or only a `py_aep` re-parse (none left).",
             "- not possible: the value does not live in the .aep (application state, UI state, a runtime action), or After Effects itself must do it; the row says why.",
             "- changes nothing: a method that only reads or acts at runtime and does not change the saved file.",
-            "- not done: `py_aep` has no way to write it.",
+            "- not done: needs a look in the After Effects UI (left for the user): `py_aep` writes it, `aerender` opened and rendered the file and `py_aep` re-reads the value, but nothing in a render or an expression shows it.",
             "",
             "## Rows per status",
             "",

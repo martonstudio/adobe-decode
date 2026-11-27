@@ -21,6 +21,8 @@ Item names: the name shown in the panel (MasterClip/Name); NAME@N picks the Nth 
     offline    --item ITEM --operand on|off                Media OfflineReason 5
     scratch    --kind capturedvideo|... --file FOLDER|SameAsProject
     ingest     [--operand ACTION] [--ignorealpha 0|1]      IngestSettings Action / Enabled
+    import-seq --from SRC.prproj --seq NAME                copy a sequence and everything it reaches from SRC (media already in IN is reused; new media gets a root bin item)
+    transfer   --dest FOLDER [--projdir OUTFOLDER]         copy the media files into FOLDER, point every Media path at the copies
     list       IN only: prints items and bins
 Windows project folder for RelativePath: --projdir (default C:/adobe_decode/c1_ingest, backslashes).
 """
@@ -373,7 +375,16 @@ def op_delete(t, a):
         if tg0 == 'SmartBinProjectItem':
             for d in todel:
                 if 'ObjectURef="%s"' % d in t[index(t)[k][0]:index(t)[k][1]]: t = remove_from_container(t, k, d)
+    idx2 = index(t)
+    carriers = {}
+    for k in todel:
+        if k in idx2:
+            for m in re.finditer(r'<(\w+) ([^>]*?BinaryHash="([^"]+)"[^>]*)>([^<]+)</\1>', t[idx2[k][0]:idx2[k][1]]): carriers.setdefault(m.group(3), m)
     t = drop_objects(t, todel)
+    for h, m in carriers.items():          # a hash whose only carrier was deleted: move the data to the first remaining reference
+        if re.search(r'BinaryHash="%s"[^>/]*>\s*[^<\s]' % re.escape(h), t): continue
+        ref = re.search(r'<%s ([^>]*?BinaryHash="%s"[^>]*?)/>' % (m.group(1), re.escape(h)), t)
+        if ref: t = t[:ref.start()] + '<%s %s>%s</%s>' % (m.group(1), ref.group(1), m.group(4), m.group(1)) + t[ref.end():]
     print('delete: %r and %d objects removed' % (a.item, len(todel)))
     return t
 
@@ -627,11 +638,119 @@ def op_offline(t, a):
         t = t[:s] + x + t[e:]; idx = index(t); n += 1
     print('offline: %s on %d objects of %r' % (a.operand, n, a.item)); return t
 
+GUID = r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+
+def media_paths(t, idx, keys):
+    return sorted(set(m.group(1).lower() for k in keys if idx[k][2] == 'Media' for m in [re.search(r'<FilePath>([^<]*)</FilePath>', t[idx[k][0]:idx[k][1]])] if m))
+
+def op_import_seq(t, a):
+    """copy sequence --seq and everything it reaches from --from SRC into IN (what import_sequences does)"""
+    S = load(a.src); si = index(S); ti = index(t)
+    root, _ = find_item(S, a.seq)
+    cl = closure(S, root, si)
+    if not any(si[k][2] == 'Sequence' for k in cl): sys.exit('item %r is not a sequence' % a.seq)
+    own_mc = re.search(r'<MasterClip ObjectURef="([^"]+)"', S[si[root][0]:si[root][1]]).group(1)
+    own = set(closure(S, own_mc, si)) - {own_mc}
+    chains = {}   # master clip uid in SRC -> its media chain
+    for k in cl:
+        if si[k][2] == 'MasterClip' and k != own_mc: chains[k] = closure(S, k, si)
+    # a master whose media files are all in IN already: reuse IN's master
+    in_masters = {k: closure(t, k, ti) for k, (s, e, tg) in ti.items() if tg == 'MasterClip'}
+    remap = {}      # SRC key -> IN key (reused objects)
+    newmasters = []
+    for mc, ch in chains.items():
+        p = media_paths(S, si, ch); hit = None
+        for k, c2 in in_masters.items():
+            if media_paths(t, ti, c2) == p and [si[x][2] for x in ch] == [ti[x][2] for x in c2]:
+                hit = c2; break
+        if hit:
+            for x, y in zip(ch, hit): remap[x] = y
+            print('import-seq: media %s already in IN, reusing %s' % (p, hit[0][:8]))
+        else: newmasters.append(mc)
+    copy = [k for k in cl if k not in remap]
+    for mc in newmasters:   # the master's own project item
+        for k, (s, e, tg) in si.items():
+            if tg == 'ClipProjectItem' and 'ObjectURef="%s"' % mc in S[s:e] and k not in copy: copy.append(k)
+    nxt = max_oid(t) + 1
+    nk = {}
+    for k in copy:
+        if re.fullmatch(GUID, k): nk[k] = str(uuid.uuid4())
+        else: nk[k] = str(nxt); nxt += 1
+    allmap = dict(remap); allmap.update(nk)
+    def fix(x):
+        x = re.sub(r'(Object(?:U?)(?:Ref|ID)=")([^"]+)(")', lambda m: m.group(1) + allmap.get(m.group(2), m.group(2)) + m.group(3), x)
+        for o, n in allmap.items():
+            if '-' in o: x = x.replace(o, n)
+        x = re.sub(r'(<(?:ClipID|ID)>)(%s)(</)' % GUID, lambda m: m.group(1) + str(uuid.uuid4()) + m.group(3), x)
+        return x
+    blocks = []
+    order = sorted(copy, key=lambda k: si[k][0])
+    for k in order:
+        blocks.append(fix(S[si[k][0]:si[k][1]].lstrip('\n')))
+    # items: Node/ID from NextID, grid order, into the root bin
+    rootbin = find_root(t); n_items = count_items(t, rootbin)
+    for i, k in enumerate(order):
+        if si[k][2] != 'ClipProjectItem': continue
+        t, nid = next_node_id(t)
+        b = blocks[i]
+        b = re.sub(r'<ID>\d+</ID>', '', b)
+        b = re.sub(r'(</Properties>)', lambda m: m.group(1) + '\n\t\t\t\t<ID>%d</ID>' % nid, b, count=1)
+        b = re.sub(r'<project.icon.view.grid.order>\d+<', '<project.icon.view.grid.order>%d<' % n_items, b)
+        blocks[i] = b
+        t = add_to_container(t, rootbin, nk[k]); n_items += 1
+    # OpaqueData hashes: one carrier per hash in the whole file
+    have = set(re.findall(r'<\w+ [^>]*?BinaryHash="([^"]+)"[^>]*>\s*[^<\s][^<]*</', t))
+    data = {}
+    for m in re.finditer(r'<(\w+) ([^>]*?BinaryHash="([^"]+)"[^>]*)>(\s*[^<\s][^<]*)</\1>', S): data.setdefault(m.group(3), m)
+    for i, b in enumerate(blocks):
+        def one(m):
+            h = m.group(3)
+            if m.group(4).strip():
+                if h in have: return '<%s %s/>' % (m.group(1), m.group(2))
+                have.add(h); return m.group(0)
+            return m.group(0)
+        b = re.sub(r'<(\w+) ([^>]*?BinaryHash="([^"]+)"[^>]*?)>(\s*[^<\s][^<]*)</\1>', one, b)
+        def ref(m):
+            h = m.group(3)
+            if h not in have and h in data:
+                have.add(h); return '<%s %s>%s</%s>' % (m.group(1), m.group(2), data[h].group(4), m.group(1))
+            return m.group(0)
+        b = re.sub(r'<(\w+) ([^>]*?BinaryHash="([^"]+)"[^>/]*?)/>', ref, b)
+        blocks[i] = b
+    for b in blocks: t = append_obj(t, b)
+    print('import-seq: %r copied %d objects (%d reused from IN), %d new project items' % (a.seq, len(copy), len(remap), sum(1 for k in copy if si[k][2] == 'ClipProjectItem')))
+    return t
+
+def op_transfer(t, a):
+    """copy the media files used by the project into --dest and point every Media path at the copies"""
+    import shutil
+    dest = a.dest.replace('/', '\\').rstrip('\\')
+    os.makedirs(dest, exist_ok=True)
+    idx = index(t); done = {}
+    for k in [k for k, v in idx.items() if v[2] == 'Media']:
+        x = t[idx[k][0]:idx[k][1]]
+        m = re.search(r'<FilePath>([^<]*)</FilePath>', x)
+        if not m: continue
+        src = m.group(1)
+        if src not in done:
+            dst = dest + '\\' + os.path.basename(src.replace('\\', '/'))
+            if os.path.exists(dst) and src.lower() != dst.lower() and dst.lower() in [v.lower() for v in done.values()]: sys.exit('refuse: two media files named %s' % os.path.basename(dst))
+            if src.lower() != dst.lower(): shutil.copy2(src, dst)
+            done[src] = dst
+        dst = done[src]
+        x2 = set_tag(x, 'FilePath', dst); x2 = set_tag(x2, 'ActualMediaFilePath', dst)
+        x2 = set_tag(x2, 'RelativePath', win_rel(dst, a.projdir)); x2 = set_tag(x2, 'Title', os.path.basename(dst))
+        x2 = drop_tag(x2, 'MediaFileHistory0'); x2 = drop_tag(x2, 'MediaFileHistory1')
+        t = t[:idx[k][0]] + x2 + t[idx[k][1]:]; idx = index(t)
+    print('transfer: %d media files copied to %s, %s' % (len(done), dest, [os.path.basename(v) for v in done.values()]))
+    return t
+
 def cli(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('op'); ap.add_argument('inp'); ap.add_argument('out', nargs='?')
     ap.add_argument('--template'); ap.add_argument('--file'); ap.add_argument('--local'); ap.add_argument('--name')
     ap.add_argument('--bin'); ap.add_argument('--item'); ap.add_argument('--new'); ap.add_argument('--frames', type=int, default=1); ap.add_argument('--tin', type=float); ap.add_argument('--tout', type=float); ap.add_argument('--operand'); ap.add_argument('--fps', type=float); ap.add_argument('--kind'); ap.add_argument('--field', type=int); ap.add_argument('--start', type=float); ap.add_argument('--par'); ap.add_argument('--alphatype', type=int); ap.add_argument('--ignorealpha', type=int); ap.add_argument('--alphaoverride', type=int)
+    ap.add_argument('--from', dest='src'); ap.add_argument('--seq'); ap.add_argument('--dest')
     ap.add_argument('--projdir', default=r'C:\adobe_decode\c1_ingest')
     ap.add_argument('--mtime', default='drop', choices=['drop', 'local', 'keep'])
     a = ap.parse_args(argv)
@@ -643,7 +762,7 @@ def cli(argv):
         return
     if not a.out: sys.exit('OUT required')
     if os.path.exists(a.out): sys.exit('refuse: OUT exists')
-    fn = {'add-media': op_add_media, 'relink': op_relink, 'mkbin': op_mkbin, 'rename': op_rename, 'move': op_move, 'delete': op_delete, 'subclip': op_subclip, 'interp': op_interp, 'offline': op_offline, 'scratch': op_scratch, 'ingest': op_ingest, 'proxy': op_proxy, 'start': op_start, 'smartbin': op_smartbin}.get(a.op)
+    fn = {'add-media': op_add_media, 'relink': op_relink, 'mkbin': op_mkbin, 'rename': op_rename, 'move': op_move, 'delete': op_delete, 'subclip': op_subclip, 'interp': op_interp, 'offline': op_offline, 'scratch': op_scratch, 'ingest': op_ingest, 'proxy': op_proxy, 'start': op_start, 'smartbin': op_smartbin, 'import-seq': op_import_seq, 'transfer': op_transfer}.get(a.op)
     if not fn: sys.exit('unknown op')
     t = fn(t, a)
     bad = check_refs(t)

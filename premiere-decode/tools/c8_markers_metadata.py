@@ -3,7 +3,7 @@
 
     c8_markers_metadata.py list IN.prproj
     c8_markers_metadata.py add-marker IN OUT (--seq NAME|UID | --item NAME) --time SEC --name N
-            [--comment C] [--color 0..7 | --argb N] [--type Comment|Chapter|Segmentation|WebLink]
+            [--comment C] [--color 0..7 | --argb N] [--type Comment|Chapter|Segmentation|WebLink|FlashCuePoint]
             [--duration SEC] [--guid G] [--fps 25] [--keep-version]
     c8_markers_metadata.py update-marker IN OUT --guid G [--name N] [--comment C] [--color I|--argb N]
             [--type T] [--time SEC] [--duration SEC] [--fps F]
@@ -22,7 +22,7 @@ TICKS = 254016000000
 # colour index (add_marker color / color_index) -> 32-bit number in mCuePointList (ABGR packed, A = ff). Premiere-made.
 COLORS = [4281828977, 4281740498, 4289825711, 4280578025, 4281049552, 4294967295, 4294741314, 4292277273]
 COLOR_NAMES = ['Green', 'Red', 'Purple', 'Orange', 'Yellow', 'White', 'Blue', 'Cyan']
-TYPES = ['Comment', 'Chapter', 'Segmentation', 'WebLink']
+TYPES = ['Comment', 'Chapter', 'Segmentation', 'WebLink', 'FlashCuePoint']
 
 
 def load(p):

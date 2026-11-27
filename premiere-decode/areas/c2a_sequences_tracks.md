@@ -42,7 +42,7 @@ Capture = Premiere via MCP, saves before/after. "tool" = `python3 tools/c2a_sequ
 | function | captured | writes | tool | status | proof |
 |---|---|---|---|---|---|
 | create_sequence / create_sequence_from_preset | t1, e2, e3 | the 62-object set above, copied from a Premiere-made empty sequence; preset values are the ones the settings rows below change | `new-seq IN OUT --from TEMPLATE.prproj --name N` then settings ops | readback (F5: new sequence in an empty Premiere project; size, rate, 44.1 kHz, field, display, 5 audio tracks read back) and reproduced (class counts equal t1_before) | F5_newseq_script, F5_resaved, t1_before |
-| create_sequence_from_clips | b0, c0 | same chain + clip items (c2b area for clips) | none (clips not covered) | not done | |
+| create_sequence_from_clips | b0, c0; server run on pr2c9_base (clipA 5 s + clipB 10 s) | the empty-sequence object set plus clip items | `new-seq IN OUT --from EMPTY_SEQ_PROJECT.prproj --seq TPL --name N`, `set-frame-size`, then c2b `place --master NAME --start SEC --seq N` once per clip | readback: pr2c2a_file.prproj (base with two clips, no sequence; new-seq from the Premiere-made empty PR2Tpl, 1280x720, place clipA at 0 and clipB at 5): Premiere list_sequences PR2FromClipsFile end 15, 3 video 4 audio tracks; get_full_sequence_info V1 clipA 0-5 s (in 0 out 5), clipB 5-15 s (in 0 out 10), A1 the same. The server's own sequence from the same clips: clipA 0-5, clipB 5-15, end 15, 3 video 3 audio tracks (the audio track count follows the template: the empty server default has 4) | pr2c2a_tpl.prproj, pr2c2a_base.prproj, pr2c2a_file.prproj, pr2c9_base.prproj |
 | duplicate_sequence | e1 | clone of CPI/MasterClip/Sequence tree (71 objects for a 2-clip sequence): new ids, new GUIDs for ObjectUID, ClipID, track and item `ID`, Node/ID on the new ClipProjectItem (+ Project `NextID`), no HSL patch props, no `MZ.SourceTrack*`, panner id block one lower | `dup-seq IN OUT --name N` | readback (F4: duplicate and duplicate of the duplicate open; tracks, names, lock, mute, in/zero read back) and reproduced (e1_dup) | F4_combo_script, F4_resaved |
 | create_subsequence | g10 | same as duplicate (name `<seq>_Sub_01`); with no selection the whole sequence is copied; a range subset is not captured | `dup-seq` | reproduced for the whole-sequence case only | g10_subseq |
 | delete_sequence | e4 | removes the item tree and the bin entry, Item indexes renumbered | `delete-seq IN OUT --seq N` (refuses when another object points into the tree, e.g. a nest) | reproduced (e4_del), not opened | |
@@ -88,7 +88,6 @@ Capture = Premiere via MCP, saves before/after. "tool" = `python3 tools/c2a_sequ
 - Pixel aspect ratio of a sequence (field not found: needs a DV preset sequence from create_sequence_from_preset and a compare).
 - Audio channel type of a sequence (mono / 5.1 master), work area bar enabled flag, lower field order value.
 - Nest / unnest / subsequence of a range: needs clips; belongs with c2b.
-- create_sequence_from_clips with new clips (c2b/c1).
 - Premiere 2027 behaviour (this run used 26.5.3).
 
 ## Sequence audio settings and Bars and Tone (a4)

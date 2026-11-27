@@ -34,7 +34,8 @@ SHORT = {
 
 def win_env():
     env = dict(os.environ)
-    for line in open(os.path.join(ROOT, 'local', 'win_env.sh')):
+    wf = os.path.join(ROOT, 'local', 'win_env.sh')
+    for line in (open(wf) if os.path.isfile(wf) else []):
         m = re.match(r"export (\w+)=(.*)", line.strip())
         if m:
             v = m.group(2)
@@ -106,6 +107,16 @@ def cmd_dump(a):
         print('%-4d %-8s %-44s %s%s%s' % (d['oid'], TYPES.get(d['type'], d['type']), d['ident'], d['value'],
               '' if d['min'] is None and d['max'] is None else '  [%s..%s]' % (d['min'], d['max']),
               '  (hidden)' if d['hidden'] else ''))
+
+
+def copy_from_windows(pattern, dst):
+    """Copy Windows files matching a glob pattern into dst: plain copy when running on Windows, scp from the 'windows' host otherwise."""
+    if os.name == 'nt':
+        import glob, shutil
+        for f in glob.glob(pattern):
+            shutil.copy(f, dst)
+        return
+    subprocess.run(['scp', '-q', 'windows:' + pattern.replace(chr(92), '/'), dst], capture_output=True)
 
 
 def winpath_dir(p):
@@ -413,7 +424,11 @@ def cmd_render(a):
     preset = SHORT.get(o.preset, o.preset)
     if os.path.isfile(preset):  # local epr: copy over
         dst = wdir + '\\' + os.path.basename(preset)
-        subprocess.run(['scp', '-q', preset, 'windows:' + dst.replace('\\', '/')], check=True, capture_output=True)
+        if os.name == 'nt':
+            import shutil
+            shutil.copy(preset, dst)
+        else:
+            subprocess.run(['scp', '-q', preset, 'windows:' + dst.replace('\\', '/')], check=True, capture_output=True)
         preset = dst
     out = wdir + '\\' + o.out_name
     steps = [{'tool': 'open_project', 'args': {'path': o.proj}, 'timeout': 90}]
@@ -436,8 +451,7 @@ def cmd_render(a):
     # image sequences write a folder/numbered files: copy by prefix
     stem, ext = os.path.splitext(o.out_name)
     os.makedirs(o.local, exist_ok=True)
-    r = subprocess.run(['scp', '-q', 'windows:' + (wdir + '\\' + stem + '*').replace('\\', '/'), o.local],
-                       capture_output=True, text=True)
+    copy_from_windows(wdir + '\\' + stem + '*', o.local)
     print('rendered ->', os.path.join(o.local, o.out_name))
 
 

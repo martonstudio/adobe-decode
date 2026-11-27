@@ -380,7 +380,7 @@ Single child `<DVAMarker>` whose text is JSON (quotes unescaped in XML text, `& 
 | mName, mComment | strings; empty string allowed (`mComment` is present even when empty: unverified for empty, Premiere always wrote it); non-ASCII and `& < > "` read back (F2) |
 | mStartTime.ticks | integer ticks (254016000000 per second), from the start of the sequence, or from the source's start for a clip marker. Premiere snaps to the frame: 25 fps frame = 10160640000 ticks. By file any integer worked in the fixtures written (frame-snapped) - unsnapped times unverified |
 | mDuration.ticks | absent on a point marker. Present = range marker, length in ticks. A duration 0 is never written |
-| mType | `Comment`, `Chapter`, `Segmentation`, `WebLink` (readback of all four). `FlashCuePoint` exists as a filter in `get_sequence_markers_by_type` but `add_marker_to_project_item` cannot create it: unverified |
+| mType | `Comment`, `Chapter`, `Segmentation`, `WebLink` (readback of all four). `FlashCuePoint`: the server cannot create it, written by file it reads back (row below) |
 | mCuePointList[0].mValue | `{"color":N}`, N = packed 32 bit, alpha ff, byte order A B G R. Key `keywordExtDVAv1_<GUID>`, GUID random per marker (no meaning found) |
 Colour index -> N (index as in the MCP `color` / `color_index`; readback of all 8 through `list_markers` color):
 | idx | name | N | hex |

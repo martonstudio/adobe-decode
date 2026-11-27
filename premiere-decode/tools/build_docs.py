@@ -51,7 +51,7 @@ def sections(text):
 
 
 def status_of(row):
-    cells = [c.strip() for c in row.strip().strip("|").split("|")]
+    cells = [c.strip() for c in re.split(r"(?<!\\)\|", row.strip().strip("|"))]   # "\|" is a pipe inside a cell
     if len(cells) < 5:
         return "other"
     s = cells[4].lower()

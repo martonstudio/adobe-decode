@@ -25,6 +25,7 @@ Operations (CLIP = ObjectID of a VideoClipTrackItem, see `list`):
   remove-transition IN OUT --track TRANSITION_OBJECT_ID   (see list-transitions IN)
   reverse     IN OUT --clip TRACKITEM [--speed S]    play backwards (run once per video and per audio track item)
   interp      IN OUT --clip TRACKITEM --mode 0|1|2   time interpolation: 0 frame sampling, 1 frame blending, 2 optical flow
+  scale-to-frame IN OUT --clip TRACKITEM [--value 0|1]   Scale to Frame Size flag of the clip's project item (1 default)
   remap       IN OUT --clip TRACKITEM --key TIMELINE_SEC:SOURCE_SEC ...   Time Remapping keyframes (video; audio is not remapped)
   transition  IN OUT --seed SEED.prproj --fx NAME --clip OUTCLIP --track INCLIP [--duration SEC]   (adjacent clips; --track = incoming clip id)
   (see the module docstrings of each function for details)
@@ -646,6 +647,26 @@ def list_clips(text):
 DEFAULT_SEEDS = {'add-effect': 'c9_effects_seed.prproj', 'motion': 'c9_motion_seed.prproj'}
 TRANSITION_SEEDS = ['c9_transitions_seed_a.prproj', 'c9_transitions_seed_b.prproj', 'c9_transitions_seed_c.prproj']
 
+def set_scale_to_frame(text, item_id, on=True):
+    """Scale to Frame Size (server set_scale_to_frame_size): the flag lives on the project item, not the timeline clip.
+    The MASTER clip's VideoClip (MasterClip/Clips, the one whose Source is the media) gets <ScaleToFramePolicy>1</ScaleToFramePolicy>
+    as its last child (captured: pr2c9_st0 -> st1; absent = off). Applies to every use of that master clip."""
+    it = obj(text, item_id)
+    if it is None:
+        raise SystemExit('no track item ' + item_id)
+    sub = re.search(r'<SubClip ObjectRef="(\d+)"', it.group(0)).group(1)
+    mc = re.search(r'<MasterClip ObjectU?Ref="([^"]+)"', obj(text, sub).group(0)).group(1)
+    mm = re.search(r'\n\t<MasterClip ObjectUID="%s".*?\n\t</MasterClip>' % re.escape(mc), text, re.S)
+    vids = [r for r in re.findall(r'<Clip Index="\d+" ObjectRef="(\d+)"', mm.group(0)) if obj(text, r).group(0).startswith('\n\t<VideoClip ')]
+    if not vids:
+        raise SystemExit('master clip has no VideoClip')
+    m = obj(text, vids[0]); c = m.group(0)
+    c = re.sub(r'\n\t\t<ScaleToFramePolicy>\d+</ScaleToFramePolicy>', '', c)
+    if on:
+        c = c.replace('\n\t</VideoClip>', '\n\t\t<ScaleToFramePolicy>1</ScaleToFramePolicy>\n\t</VideoClip>', 1)
+    return text[:m.start()] + c + text[m.end():]
+
+
 def cli(argv):
     import argparse
     ap = argparse.ArgumentParser(prog='c9_video_effects.py')
@@ -756,6 +777,9 @@ def cli(argv):
     elif a.op == 'interp':
         text = set_time_interpolation(text, a.clip, int(a.mode))
         msg = 'time interpolation %s on clip %s' % (a.mode, a.clip)
+    elif a.op == 'scale-to-frame':
+        text = set_scale_to_frame(text, a.clip, a.value != '0')
+        msg = 'scale to frame size %s on the master clip of item %s' % ('off' if a.value == '0' else 'on', a.clip)
     elif a.op == 'remap':
         text = time_remap(text, a.clip, [tuple(float(x) for x in k.split(':')) for k in a.key])
         msg = 'time remapping %s on clip %s' % (' '.join(a.key), a.clip)

@@ -8,6 +8,8 @@
     c8_markers_metadata.py update-marker IN OUT --guid G [--name N] [--comment C] [--color I|--argb N]
             [--type T] [--time SEC] [--duration SEC] [--fps F]
     c8_markers_metadata.py delete-marker IN OUT --guid G
+    c8_markers_metadata.py clip-label IN OUT --track-item OID --index 0..15     (one timeline use only)
+    c8_markers_metadata.py log-note IN OUT --item NAME --text T     (project-panel Log Note)
     c8_markers_metadata.py color-label IN OUT --item NAME --index 0..15      (see areas/c8_markers_metadata.md)
 
 Edits the decompressed XML as text; bytes not touched stay as they are. OUT must not exist.
@@ -296,6 +298,51 @@ def cmd_label(a):
     sys.exit('project item not found')
 
 
+def cmd_lognote(a):
+    """Project-panel Log Note of a project item (set_metadata Column.Intrinsic.LogNote): <LogNote> in the ClipLoggingInfo of the
+    item's MasterClip, right after <ClipName>. Premiere also raises MasterClipChangeVersion by 1 (done here)."""
+    t = load(a.IN)
+    for m in re.finditer(r'\n\t<ClipProjectItem ObjectUID="([^"]+)".*?\n\t</ClipProjectItem>', t, re.S):
+        nm = re.search(r'<Name>([^<]*)</Name>', m.group(0))
+        if a.item in (m.group(1), nm.group(1) if nm else None):
+            mc = re.search(r'<MasterClip ObjectURef="([^"]+)"', m.group(0)).group(1)
+            ms = uobj_span(t, mc); body = ms.group(0)
+            lid = re.search(r'<LoggingInfo ObjectRef="(\d+)"', body).group(1)
+            body = re.sub(r'(<MasterClipChangeVersion>)(\d+)(<)', lambda x: x.group(1) + str(int(x.group(2)) + 1) + x.group(3), body, count=1)
+            t = t[:ms.start()] + body + t[ms.end():]
+            c = obj_span(t, lid); b = c.group(0)
+            esc = a.text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            if '<LogNote>' in b:
+                b = re.sub(r'<LogNote>[^<]*</LogNote>', lambda x: '<LogNote>%s</LogNote>' % esc, b, count=1)
+            else:
+                b = re.sub(r'(</ClipName>)', lambda x: x.group(1) + '\n\t\t<LogNote>%s</LogNote>' % esc, b, count=1)
+            t = t[:c.start()] + b + t[c.end():]
+            assert check_refs(t) == 0
+            save(t, a.OUT)
+            print('LogNote %r on item %s (ClipLoggingInfo %s)' % (a.text, a.item, lid)); return
+    sys.exit('project item not found')
+
+
+def cmd_clip_label(a):
+    """Colour label of ONE timeline use of a clip: asl.clip.label.name on the per-use VideoClip/AudioClip that the track
+    item's SubClip points to (--track-item = ObjectID of the VideoClipTrackItem/AudioClipTrackItem, see `list`/the file).
+    The source item's label (Column.PropertyText.Label) and the other uses are untouched."""
+    if not 0 <= a.index <= 15:
+        sys.exit('label index 0..15')
+    t = load(a.IN); name = 'BE.Prefs.LabelColors.%d' % a.index
+    ti = obj_span(t, a.track_item).group(0)
+    sub = re.search(r'<SubClip ObjectRef="(\d+)"', ti).group(1)
+    clip = re.search(r'<Clip ObjectRef="(\d+)"', obj_span(t, sub).group(0)).group(1)
+    c = obj_span(t, clip); b = c.group(0)
+    if '<asl.clip.label.name>' not in b:
+        sys.exit('per-use clip %s has no asl.clip.label.name' % clip)
+    b = re.sub(r'(<asl\.clip\.label\.name>)[^<]*(</)', r'\g<1>%s\g<2>' % name, b)
+    t = t[:c.start()] + b + t[c.end():]
+    assert check_refs(t) == 0
+    save(t, a.OUT)
+    print('label %s on the use %s (clip %s)' % (name, a.track_item, clip))
+
+
 def main():
     p = argparse.ArgumentParser(); sp = p.add_subparsers(dest='op', required=True)
     s = sp.add_parser('list'); s.add_argument('IN'); s.set_defaults(f=cmd_list)
@@ -310,6 +357,10 @@ def main():
             s.set_defaults(comment='', type='Comment', duration=0.0)
     s = sp.add_parser('color-label'); s.add_argument('IN'); s.add_argument('OUT'); s.add_argument('--item', required=True)
     s.add_argument('--index', type=int, required=True); s.set_defaults(f=cmd_label)
+    s = sp.add_parser('clip-label'); s.add_argument('IN'); s.add_argument('OUT'); s.add_argument('--track-item', required=True, dest='track_item')
+    s.add_argument('--index', type=int, required=True); s.set_defaults(f=cmd_clip_label)
+    s = sp.add_parser('log-note'); s.add_argument('IN'); s.add_argument('OUT'); s.add_argument('--item', required=True)
+    s.add_argument('--text', required=True); s.set_defaults(f=cmd_lognote)
     a = p.parse_args(); a.f(a)
 
 

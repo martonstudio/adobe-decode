@@ -6,7 +6,7 @@
                                              [--x 0..1 --y 0..1] [--start SEC] [--dur SEC] [--track N] [--seq NAME] [--donor D.prproj]
     python3 c7_graphics_captions.py set-text  IN OUT --clip OID --text T [--font ..] [--size ..] [--color ..] [--align ..]
     python3 c7_graphics_captions.py shape     IN OUT --w PX --h PX [--fill RRGGBB|none] [--stroke RRGGBB] [--stroke-width PX]
-                                             [--x --y --start --dur --track --seq --donor]
+                                             [--x --y --start --dur --track --seq --donor] [--full: keep the donor's text components and pin map]
     python3 c7_graphics_captions.py caption-clips IN OUT --srt F.srt [title options] [--track N]   one text graphic per cue
     python3 c7_graphics_captions.py white-luminance IN OUT --nits N        (see areas/c7_graphics_captions.md)
     python3 c7_graphics_captions.py retime-srt IN.srt OUT.srt --shift SEC   (a local file only; changes no project)
@@ -88,7 +88,7 @@ def text_json(text, font='MyriadPro-Regular', size=100, color=0xFFFFFF, align=2,
     def pv(v): return {"mParamValues": [[0, v]]}
     ss = {"mBaselineOption": pv(0), "mBaselineShift": pv(0), "mCapsOption": pv(0), "mFauxBold": pv(False),
           "mFauxItalic": pv(False), "mFillColor": pv(color), "mFillOverStroke": pv(True), "mFillVisible": pv(True),
-          "mFontName": pv(font), "mFontSize": pv(size), "mKerning": pv(0), "mStrokeColor": pv(stroke or 0xFFFFFF),
+          "mFontName": pv(font), "mFontSize": pv(size), "mKerning": pv(0), "mStrokeColor": pv(stroke if stroke is not None else 0xFFFFFF),
           "mStrokeVisible": pv(stroke is not None), "mStrokeWidth": pv(stroke_width), "mText": text,
           "mTracking": pv(tracking), "mTsumi": pv(0)}
     return {"mTextParam": {"mAlignment": align, "mDefaultRun": [], "mHeight": 0, "mHindiDigits": False, "mIndic": False,
@@ -186,15 +186,19 @@ def clone_graphic(t, dt, item, start, end, track_uid):
         else:
             remap[i] = str(uuid.uuid4())
     nid = next_id(t)
+    # new key per carrier; the references to a carrier (empty elements with the same BinaryHash, e.g. the PremiereFilterPrivateData
+    # of several components) must get the SAME new key, or Premiere stalls on open (dangling hash reference)
+    hm = {}
+    for i in ids:
+        for h, d in re.findall(r'BinaryHash="([^"]+)" ?>([^<]+)<', dt[objs[i][1]:objs[i][2]]):
+            if d.strip():
+                hm[h] = new_hash(len(base64.b64decode(re.sub(r'\s+', '', d))))
     blocks = []
     for i in ids:
         x = dt[objs[i][1]:objs[i][2]]
         x = re.sub(r'(ObjectU?(?:ID|Ref)=")([^"]+)(")', lambda m: m.group(1) + remap.get(m.group(2), m.group(2)) + m.group(3), x)
         x = re.sub(r'<ClipID>[^<]*</ClipID>', lambda m: '<ClipID>%s</ClipID>' % uuid.uuid4(), x)
-        def rehash(m):
-            raw = base64.b64decode(re.sub(r'\s+', '', m.group(3) or ''))
-            return m.group(1) + new_hash(len(raw)) + m.group(2) + (m.group(3) or '')
-        x = re.sub(r'(BinaryHash=")[^"]+(" ?>)([^<]*)', lambda m: rehash(m) if m.group(3).strip() else m.group(0), x)
+        x = re.sub(r'(BinaryHash=")([^"]+)(")', lambda m: m.group(1) + hm.get(m.group(2), m.group(2)) + m.group(3), x)
         blocks.append(x)
     new = remap[item]
     out = t
@@ -251,6 +255,19 @@ def keep_components(dt, item, match_names):
         o = objects(out)
         if d in o:
             out = out[:o[d][1]] + out[o[d][2]:]
+    # a hash carrier may have lived in a dropped component while a kept one only references it: hand the data to the first
+    # surviving reference, so no reference is left without carrier (Premiere stalls on open otherwise)
+    car = {}
+    for m in re.finditer(r'<(\w+) ([^>]*?)BinaryHash="([^"]+)"([^>]*)>([^<]+)</\1>', out):
+        car[m.group(3)] = 1
+    for m in re.finditer(r'<(\w+) ([^>]*?)BinaryHash="([^"]+)"([^>]*)>([^<]+)</\1>', dt):
+        h = m.group(3)
+        if h in car or not m.group(5).strip():
+            continue
+        ref = re.search(r'<%s ([^>]*?)BinaryHash="%s"([^>]*?)/>' % (m.group(1), re.escape(h)), out)
+        if ref:
+            out = out[:ref.start()] + '<%s %sBinaryHash="%s"%s>%s</%s>' % (m.group(1), ref.group(1), h, ref.group(2), m.group(5), m.group(1)) + out[ref.end():]
+            car[h] = 1
     return out
 
 # ---- sequences and tracks -------------------------------------------------------------------------
@@ -317,7 +334,8 @@ def style_from_args(a):
     col = int(a.color, 16) if getattr(a, 'color', None) else 0xFFFFFF
     return dict(font=a.font or 'MyriadPro-Regular', size=a.size if a.size is not None else 100, color=col,
                 align=ALIGN[a.align or 'center'], tracking=a.tracking or 0,
-                stroke=int(a.stroke, 16) if getattr(a, 'stroke', None) else None)
+                stroke=int(a.stroke, 16) if getattr(a, 'stroke', None) else None,
+                stroke_width=getattr(a, 'stroke_width', None) or 1)
 
 def set_text(holder, comp_oid, a):
     t = holder[0]
@@ -376,12 +394,27 @@ def shape_path(w, h):
         f += [0.0, x, y, x, y, x, y]
     return struct.pack('<II', 2, 4) + struct.pack('<28f', *f) + b'\x01'
 
+# Premiere's own shape Appearance JSON (from the Classic Lower Third donor) carries mFillColorType and mGradientInfo as well;
+# a file with only the plain keys stalled Premiere on open (r1). Keep every donor key and change only the style values.
+_APPEARANCE_BASE = {"mStyle": {"mFillColor": 19161, "mFillColorType": 0, "mFillVisible": True, "mGradientInfo": {
+    "mColorStops": [{"mColor": 19161, "mMidPoint": 0.43749123811721802, "mRampPoint": 0}, {"mColor": 18905, "mMidPoint": 0.5, "mRampPoint": 1}],
+    "mEndX": 818, "mEndY": 77.5, "mHiliteAngle": 0, "mHiliteLength": 0,
+    "mOpacityStops": [{"mMidPoint": 0.82535988092422485, "mOpacity": 0.60000002384185791, "mRampPoint": 0}, {"mMidPoint": 0.5, "mOpacity": 0, "mRampPoint": 1}],
+    "mStartX": 535, "mStartY": -14.5}, "mShadowAngle": 135, "mShadowBlur": 40, "mShadowColor": 4144959, "mShadowOffset": 7,
+    "mShadowOpacity": 75, "mShadowSize": 0, "mShadowVisible": False, "mStrokeColor": 16777215, "mStrokeVisible": False,
+    "mStrokeWidth": 1}, "mVersion": 1}
+
 def appearance_json(fill, stroke, stroke_width):
-    st = {"mFillColor": fill if fill is not None else 0, "mFillVisible": fill is not None,
-          "mShadowAngle": 135, "mShadowBlur": 0, "mShadowColor": 0, "mShadowOffset": 0, "mShadowOpacity": 100,
-          "mShadowVisible": False, "mStrokeColor": stroke if stroke is not None else 0xFFFFFF,
-          "mStrokeVisible": stroke is not None, "mStrokeWidth": stroke_width}
-    return {"mStyle": st, "mVersion": 1}
+    import copy
+    j = copy.deepcopy(_APPEARANCE_BASE); st = j["mStyle"]
+    st["mFillColor"] = fill if fill is not None else 0
+    st["mFillVisible"] = fill is not None
+    for cs in st["mGradientInfo"]["mColorStops"]:
+        cs["mColor"] = st["mFillColor"]
+    st["mStrokeColor"] = stroke if stroke is not None else 0xFFFFFF
+    st["mStrokeVisible"] = stroke is not None
+    st["mStrokeWidth"] = stroke_width
+    return j
 
 def set_arb(t, comp_oid, pname, raw):
     objs = objects(t)
@@ -410,16 +443,33 @@ def op_shape(a):
     base_max = max_oid(t)
     dt = load(a.donor or donor_path('t_cl2.prproj'))
     item = find_graphic_item(dt, 'AE.ADBE Shape')
-    dt = keep_components(dt, item, ('AE.ADBE Shape',))
+    if not a.full:
+        dt = keep_components(dt, item, ('AE.ADBE Shape',))
     sid, tg, tracks = video_tracks(t, a.seq)
     start = int(round(a.start * TICKS)); end = start + int(round(a.dur * TICKS))
     t, new, remap = clone_graphic(t, dt, item, start, end, tracks[a.track])
+    # the donor's MogrtIdentifier names the stock template it came from (Classic Lower Third, Adobe-font based); a project that
+    # references it stalls Premiere on open. Point it at the identifier of a plain add_title graphic instead.
+    tid = re.search(r'<BE\.RushInspectorPanel\.MogrtIdentifier>([^<]*)<', load(donor_path('t_alpha.prproj'))).group(1)
+    c, s0, e0 = objects(t)[new]
+    t = t[:s0] + re.sub(r'(<BE\.(?:RushInspectorPanel\.MogrtIdentifier|Mogrt\.LicenseID)>)[^<]*(<)', lambda m: m.group(1) + tid + m.group(2), t[s0:e0]) + t[e0:]
+    c, s0, e0 = objects(t)[new]
+    t = t[:s0] + re.sub(r'\n\t\t<(?:IntroDuration|OutroDuration)>\d+</(?:IntroDuration|OutroDuration)>', '', t[s0:e0]) + t[e0:]
     comp = [r for r in closure(t, new) if objects(t)[r][0] == 'VideoFilterComponent' and '<MatchName>AE.ADBE Shape</MatchName>' in get(t, r)][0]
+    # the donor template animates Position, Opacity (fade) and Horizontal Scale with <Keyframes>; the keyframes override the static
+    # StartKeyframe/CurrentValue, so a written position would be ignored. Make every param static (the donor's start values stay).
+    for r in closure(t, new):
+        if '<Keyframes>' in get(t, r):
+            c, s1, e1 = objects(t)[r]
+            x = re.sub(r'\s*<Keyframes>[^<]*</Keyframes>', '', t[s1:e1])
+            x = x.replace('<IsTimeVarying>true</IsTimeVarying>', '<IsTimeVarying>false</IsTimeVarying>')
+            t = t[:s1] + x + t[e1:]
     fill = None if a.fill in (None, 'none') else int(a.fill, 16)
     stroke = None if a.stroke in (None, 'none') else int(a.stroke, 16)
-    t = set_arb(t, comp, 'Path', shape_path(a.w, a.h))
-    t = set_arb(t, comp, 'Appearance', enc_json(appearance_json(fill, stroke, a.stroke_width)))
-    if a.x is not None or a.y is not None:
+    if not a.noedit:
+        t = set_arb(t, comp, 'Path', shape_path(a.w / 2.0, a.h / 2.0))  # donor Scale 200: frame px = 2 x path px
+        t = set_arb(t, comp, 'Appearance', enc_json(appearance_json(fill, stroke, a.stroke_width)))
+    if (a.x is not None or a.y is not None) and not a.noedit:
         t = set_point(t, comp, 'Position', a.x if a.x is not None else 0.0, a.y if a.y is not None else 0.0)
     t = fix_clip_range(t, new, a.dur)
     bad = check_refs(t, since=base_max)
@@ -721,7 +771,7 @@ def main():
     ap.add_argument('--x', type=float); ap.add_argument('--y', type=float)
     ap.add_argument('--start', type=float, default=0.0); ap.add_argument('--dur', type=float, default=3.0)
     ap.add_argument('--w', type=float); ap.add_argument('--h', type=float); ap.add_argument('--fill'); ap.add_argument('--stroke-width', type=float, default=1.0, dest='stroke_width')
-    ap.add_argument('--clip'); ap.add_argument('--index', type=int, default=0)
+    ap.add_argument('--full', action='store_true'); ap.add_argument('--noedit', action='store_true'); ap.add_argument('--clip'); ap.add_argument('--index', type=int, default=0)
     ap.add_argument('--srt'); ap.add_argument('--shift', type=float, default=0.0); ap.add_argument('--nits', type=int); ap.add_argument('--media-path', dest='media_path')
     ap.add_argument('--track', type=int, default=1); ap.add_argument('--seq'); ap.add_argument('--donor')
     a = ap.parse_args()

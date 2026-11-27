@@ -22,17 +22,17 @@ Found while doing it:
 - Reads through the server answer for whichever sequence is active in Premiere. With several projects open, call `set_active_sequence` first or the answer is about another project.
 
 ## Premiere 2027 (27.0.0x88, Windows)
-Base: a project made in 2027 by the server (`create_project`, import clipA, clipB, tone1k, `create_sequence_from_clips` S27), so its header reads 27.0.0 and 2027 shows no conversion dialog. Each tool below wrote one file from that base on the Mac; each file was opened in 2027 by the server and read with `get_project_info` and `list_project_items`.
+Base: a project made in 2027 by the server (`create_project`, import clipA, clipB, tone1k, `create_sequence_from_clips` S27), so its header reads 27.0.0 and 2027 shows no conversion dialog. Each tool below wrote one file from that base on the Mac; each file was opened in 2027 by the server and its value read back with the server tool named in the row.
 
 | tool call | 2027 result |
 |---|---|
 | `c1_ingest.py mkbin --name LEAD_BIN` | opens; 5 items (the bin is the fifth) |
-| `c8_markers_metadata.py add-marker --seq S27 --time 2` | opens; marker not read back |
-| `c9_video_effects.py motion --scale 50 --position 0.75,0.5` | opens; values not read back |
-| `c5_audio.py add-fx --fx peq --set 'EQ Band 3 Gain=-12'` | opens; values not read back |
-| `c9_video_effects.py add-effect --fx 'Gaussian Blur'` | opens; effect not read back |
-| `c9_video_effects.py transition --fx 'Cross Dissolve'` | opens; transition not read back |
-| `c9_video_effects.py reverse` | opens; playback direction not checked |
-| `c7_graphics_captions.py white-luminance --nits 450` | opens; value not read back |
+| `c8_markers_metadata.py add-marker --seq S27 --time 2` | marker LEAD, Comment, at 2 s, comment "check" (`get_sequence_markers_by_type`) |
+| `c9_video_effects.py motion --scale 50 --position 0.75,0.5` | Position [0.75, 0.5], Scale 50 (`get_effect_properties`) |
+| `c5_audio.py add-fx --fx peq --set 'EQ Band 3 Gain=-12'` | Parametric Equalizer on the clip, EQ Band 3 Gain 0.375 (the normalised -12 dB) |
+| `c9_video_effects.py add-effect --fx 'Gaussian Blur'` | chain Opacity, Motion, Gaussian Blur (`list_clip_effects`) |
+| `c9_video_effects.py transition --fx 'Cross Dissolve'` | one transition on V1, 4.52-5.52 s across the cut at 5 s (`get_track_info`) |
+| `c9_video_effects.py reverse` | reversed true, speed 1 (`get_clip_speed`) |
+| `c7_graphics_captions.py white-luminance --nits 450` | opens; no server tool reads white luminance, so the value is checked in the file only |
 
 Rule: test a newer Premiere with files that version made. Files from an older version open only behind a conversion dialog, which blocks the server.

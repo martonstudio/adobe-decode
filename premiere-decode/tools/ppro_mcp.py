@@ -19,23 +19,34 @@ Environment:
 Needs: Premiere open with the server's connector panel installed (premiere-pro-mcp --install-cep),
 on the machine where the server runs. Telemetry stays off: POSTHOG_API_KEY is never passed on.
 """
-import json, os, select, shlex, subprocess, sys, tempfile, time
+import json, os, queue, shlex, subprocess, sys, tempfile, threading, time
 
 
 class Server:
     def __init__(self):
         env = dict(os.environ)
         env.pop("POSTHOG_API_KEY", None)
-        cmd = shlex.split(os.environ.get("PPRO_MCP_CMD", "premiere-pro-mcp"))
+        raw = os.environ.get("PPRO_MCP_CMD", "premiere-pro-mcp")
+        if os.name == "nt":   # Windows paths: keep backslashes, drop the quotes around each part
+            cmd = [w.strip('"') for w in shlex.split(raw, posix=False)]
+        else:
+            cmd = shlex.split(raw)
         self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, env=env)
         self.n = 0
+        self.lines = queue.Queue()
+        threading.Thread(target=self._read, daemon=True).start()   # pipes cannot be select()ed on Windows
         init = self.request("initialize", {"protocolVersion": "2024-11-05", "capabilities": {},
                                            "clientInfo": {"name": "ppro_mcp", "version": "1"}}, 30)
         if not init or "result" not in init:
             raise SystemExit("the MCP server did not answer: check PPRO_MCP_CMD")
         self.info = init["result"].get("serverInfo")
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def _read(self):
+        for line in iter(self.p.stdout.readline, b""):
+            self.lines.put(line)
+        self.lines.put(b"")
 
     def send(self, obj):
         self.p.stdin.write((json.dumps(obj) + "\n").encode())
@@ -47,10 +58,10 @@ class Server:
         self.send({"jsonrpc": "2.0", "id": want, "method": method, "params": params})
         end = time.time() + timeout
         while time.time() < end:
-            ready, _, _ = select.select([self.p.stdout], [], [], 0.5)
-            if not ready:
+            try:
+                line = self.lines.get(timeout=0.5)
+            except queue.Empty:
                 continue
-            line = self.p.stdout.readline()
             if not line:
                 return None
             try:

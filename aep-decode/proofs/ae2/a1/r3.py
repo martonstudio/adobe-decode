@@ -1,0 +1,23 @@
+from upd import update
+update({
+"FootageSource.alphaMode": ("render", "run/ae2/a1/e6.py: a PNG with red 128 at alpha 128 rendered red 62 as STRAIGHT, 127 as PREMULTIPLIED (matte black) and 127 as IGNORE"),
+"FootageSource.premulColor": ("render", "run/ae2/a1/e6.py: the same PNG as PREMULTIPLIED rendered red 127 with matte black and 0 with matte white"),
+"FootageSource.invertAlpha": ("render", "run/ae2/a1/e6.py: a PNG with an opaque left half and a transparent right half rendered white left, black right; with invert_alpha True it rendered black left, white right"),
+"FootageSource.fieldSeparationType": ("render", "run/ae2/a1/e6c.py: a PNG of alternating white and black lines rendered white, black, white on three neighbouring rows with OFF, all white with UPPER_FIELD_FIRST and all black with LOWER_FIELD_FIRST"),
+"FootageSource.highQualityFieldSeparation": ("not done: needs a look in the After Effects UI (left for the user)", "run/ae2/a1/e6e.py, e6f.py: aerender rendered the files and py_aep re-reads the flag, but UPPER_FIELD_FIRST with the flag False and True gave identical pixels on a noise PNG and on progressive video (mean difference 0.0); the setting only matters for interlaced footage, which no tool here can make"),
+"FootageSource.loop": ("render", "run/ae2/a1/e6d.py: a 3 s clip read through source.duration gave 3.0 s with loop 1 and 9.0 s with loop 3"),
+"FootageSource.removePulldown": ("render", "run/ae2/a1/e6d.py: a 5 s 25 fps clip with remove_pulldown WSSWW read 4.0 s duration and a frame duration of at least 0.05 s through expressions (py_aep still re-reads 5.0 s and 20 fps); a control without it read 5.0 s and 0.04 s"),
+"AVItem.frameDuration": ("render", "run/ae2/a1/e5.py: py_aep's CompItem.frame_duration is the length in frames (not seconds per frame): setting 75 on a 25 fps comp made thisComp.duration read 3.0 s (77 = 30 percent) against 2.0 s for 50; comp.frameDuration stayed 0.04"),
+"AVItem.height": ("render", "run/ae2/a1/e5.py: comp height 150 read through comp().height gave 50 percent (128), 90 gave 30 percent (77); aerender rendered the 200x150 comp as a 200x150 video (e5_a_T1.mp4, ffprobe)"),
+"AVItem.width": ("render", "run/ae2/a1/e5.py: comp width 200 read through comp().width gave 50 percent (128), 100 gave 25 percent (64); aerender rendered the comp as 200x150 (e5_a_T1.mp4, ffprobe)"),
+"AVItem.pixelAspect": ("render", "run/ae2/a1/e5.py: comp pixel_aspect 2.0 read through comp().pixelAspect gave 50 percent (128), 1.0 gave 25 percent (64), ffprobe shows sample aspect 2:1 on the render; FootageItem.pixel_aspect 2.0 read through source.pixelAspect gave 128, 1.0 gave 64"),
+"Project.importPlaceholder": ("render", "run/ae2/a1/e7.py: a placeholder named PH (64x64, 2 s) read through source.width, duration and name.length gave 163, 51 and 51 in After Effects; a render that shows it stops with 'File Not Found PH'"),
+"FootageItem.replaceWithPlaceholder": ("render", "run/ae2/a1/e7.py: a PNG item replaced with a placeholder named PH2 (3 s) read source.duration 3.0 (77) and frameDuration 0.04 (102) in After Effects"),
+"FootageItem.replaceWithSolid": ("render", "run/ae2/a1/e7.py: a PNG item replaced with a green solid rendered 0,254,0"),
+"FootageItem.replaceWithSequence": ("render", "run/ae2/a1/e7.py: a PNG item replaced with seq_003.png became the sequence seq_[000-009].png; frame 5 of a 25 fps comp rendered gray 150 (frame 6 of the sequence at 30 fps)"),
+"SolidSource.color": ("render", "run/ae2/a1/e7.py: a solid made red by replace_with_solid, then main_source.color set to blue, rendered 0,0,254"),
+"ImportOptions.sequence": ("render", "run/ae2/a1/e8.py: seq_003.png with sequence True imported seq_[000-009].png (10 frames, frame 1 rendered 24), with False imported the single frame (rendered 74, duration 0)"),
+"ImportOptions.rangeStart": ("render", "run/ae2/a1/e8.py: range 3 to 6 imported seq_[003-006].png; frame 1 rendered gray 100 (= seq_004), duration 0.133 s read in After Effects"),
+"ImportOptions.rangeEnd": ("render", "run/ae2/a1/e8.py: range 3 to 6 imported seq_[003-006].png, 4 frames, duration 0.133 s read in After Effects"),
+"ImportOptions.forceAlphabetical": ("render", "run/ae2/a1/e8.py: ab_a.png, ab_b.png, ab_c.png with sequence and force_alphabetical True imported as a 3-frame sequence (frame 1 rendered 100 = ab_b, duration 0.1 s); with False py_aep refuses it as not numbered"),
+})

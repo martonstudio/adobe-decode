@@ -1,0 +1,56 @@
+Adobe After Effects v26.5.3 Windows 64 render log for project “a5_v4.aep”
+
+Rendering started on 11/28/2026 at 3:56:58 AM
+
+  11/28/2026 3:56:58 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:01  Duration: 0:00:00:02  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\logA\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  0:00:00:01 (2): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:01  Duration: 0:00:00:02  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\logB\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  0:00:00:01 (2): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:01  Duration: 0:00:00:02  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\logC\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  0:00:00:01 (2): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_XMPCOMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\xmpT\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_XMPCOMP”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_XMPCOMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\xmpF\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_XMPCOMP”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: Draft Settings  Quality: Draft  Resolution: Half  Size: 64 x 64 (32 x 32)  Proxy Use: Current Settings  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: Off for All Layers  Field Render: Off  Pulldown: Off  Motion Blur: Off for All Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\rsdraft\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 32 x 32  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: DV Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Lower Field First  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\rsdv\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1L): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: Photoshop  Output To: \f_[#####].psd  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels:   Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: T:0, L:1, B:0, R:1  Final Size: 62 x 64  Profile: Preserve RGB (disable color management conversions for this item)  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  11/28/2026 3:56:59 AM: Starting composition “A5_COMP2”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: C:\adobe_decode\run\ae2\a5\out4\ctrl\f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  11/28/2026 3:56:59 AM: Finished composition “A5_COMP2”.
+
+
+  Total Time Elapsed: 1 Seconds
+Log closed on 11/28/2026 at 3:56:59 AM
+

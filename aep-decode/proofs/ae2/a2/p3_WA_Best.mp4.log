@@ -1,0 +1,63 @@
+aerender version 26.5.3x9
+PROGRESS: Launching After Effects...
+WARNING:After Effects warning: Grouped_Message_{Rendering plug-ins were not found. The default rendering plug-in will be substituted.|||A rendering plug-in was not found. The default rendering plug-in will be substituted.###@0 missing plug-ins.}"Ray-traced 3D"
+PROGRESS: Adding specified comp to Render Queue
+PROGRESS:  11/28/2026 4:02:56 AM: Starting composition "WA".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 32 x 32
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Work Area
+PROGRESS:  Start: 0:00:00:05
+PROGRESS:  End: 0:00:00:14
+PROGRESS:  Duration: 0:00:00:10
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: H.264 - Match Render Settings - 15 Mbps
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a2\p3_WA_Best.mp4
+PROGRESS:  Format: H.264
+PROGRESS:  Output Info: VBR, Target 15 Mbps
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: On (if comp has audio)
+PROGRESS:  Channels: RGB
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 32 x 32
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:05 (1): 1 Seconds
+PROGRESS:  0:00:00:06 (2): 0 Seconds
+PROGRESS:  0:00:00:07 (3): 0 Seconds
+PROGRESS:  0:00:00:08 (4): 0 Seconds
+PROGRESS:  0:00:00:09 (5): 0 Seconds
+PROGRESS:  0:00:00:10 (6): 0 Seconds
+PROGRESS:  0:00:00:11 (7): 0 Seconds
+PROGRESS:  0:00:00:12 (8): 0 Seconds
+PROGRESS:  0:00:00:13 (9): 0 Seconds
+PROGRESS:  0:00:00:14 (10): 0 Seconds
+PROGRESS:  11/28/2026 4:02:57 AM: Finished composition "WA".
+
+
+PROGRESS:  Total Time Elapsed: 2 Seconds

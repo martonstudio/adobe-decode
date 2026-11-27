@@ -1,0 +1,77 @@
+aerender version 26.5.3x9
+PROGRESS: Launching After Effects...
+WARNING:After Effects warning: Grouped_Message_{Rendering plug-ins were not found. The default rendering plug-in will be substituted.|||A rendering plug-in was not found. The default rendering plug-in will be substituted.###@0 missing plug-ins.}"Ray-traced 3D"
+PROGRESS: Adding specified comp to Render Queue
+PROGRESS:  11/28/2026 4:02:30 AM: Starting composition "RES0".
+
+PROGRESS:  Render Settings: Current Settings
+PROGRESS:  Quality: Current Settings
+PROGRESS:  Resolution: Current Settings
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Current Settings
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Current Settings
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: Current Settings
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: Current Settings
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Work Area
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:24
+PROGRESS:  Duration: 0:00:01:00
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: Current Settings
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: H.264 - Match Render Settings - 15 Mbps
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a2\p3_RES0_Current.mp4
+PROGRESS:  Format: H.264
+PROGRESS:  Output Info: VBR, Target 15 Mbps
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: On (if comp has audio)
+PROGRESS:  Channels: RGB
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  0:00:00:02 (3): 0 Seconds
+PROGRESS:  0:00:00:03 (4): 0 Seconds
+PROGRESS:  0:00:00:04 (5): 0 Seconds
+PROGRESS:  0:00:00:05 (6): 0 Seconds
+PROGRESS:  0:00:00:06 (7): 0 Seconds
+PROGRESS:  0:00:00:07 (8): 0 Seconds
+PROGRESS:  0:00:00:08 (9): 0 Seconds
+PROGRESS:  0:00:00:09 (10): 0 Seconds
+PROGRESS:  0:00:00:10 (11): 0 Seconds
+PROGRESS:  0:00:00:11 (12): 0 Seconds
+PROGRESS:  0:00:00:12 (13): 0 Seconds
+PROGRESS:  0:00:00:13 (14): 0 Seconds
+PROGRESS:  0:00:00:14 (15): 1 Seconds
+PROGRESS:  0:00:00:15 (16): 0 Seconds
+PROGRESS:  0:00:00:16 (17): 0 Seconds
+PROGRESS:  0:00:00:17 (18): 0 Seconds
+PROGRESS:  0:00:00:18 (19): 0 Seconds
+PROGRESS:  0:00:00:19 (20): 0 Seconds
+PROGRESS:  0:00:00:20 (21): 0 Seconds
+PROGRESS:  0:00:00:21 (22): 0 Seconds
+PROGRESS:  0:00:00:22 (23): 0 Seconds
+PROGRESS:  0:00:00:23 (24): 0 Seconds
+PROGRESS:  11/28/2026 4:02:32 AM: Finished composition "RES0".
+
+
+PROGRESS:  Total Time Elapsed: 2 Seconds

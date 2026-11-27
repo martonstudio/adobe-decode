@@ -1,0 +1,291 @@
+aerender version 26.5.3x9
+PROGRESS: Launching After Effects...
+PROGRESS:  11/28/2026 3:57:45 AM: Starting composition "A5_COMP3".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: Alpha Only
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out5\omalpha\f_[#####].avi
+PROGRESS:  Format: AVI
+PROGRESS:  Output Info: None
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: On
+PROGRESS:  Channels: 
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:2, B:0, R:1
+PROGRESS:  Final Size: 61 x 64
+PROGRESS:  Profile: Preserve RGB (disable color management conversions for this item)
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:57:45 AM: Finished composition "A5_COMP3".
+
+
+PROGRESS:  11/28/2026 3:57:45 AM: Starting composition "A5_COMP3".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: Photoshop
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out5\omphoto\f_[#####].psd
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: 
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:1, B:0, R:1
+PROGRESS:  Final Size: 62 x 64
+PROGRESS:  Profile: Preserve RGB (disable color management conversions for this item)
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  0:00:00:02 (3): 0 Seconds
+PROGRESS:  0:00:00:03 (4): 0 Seconds
+PROGRESS:  0:00:00:04 (5): 0 Seconds
+PROGRESS:  0:00:00:05 (6): 0 Seconds
+PROGRESS:  0:00:00:06 (7): 0 Seconds
+PROGRESS:  0:00:00:07 (8): 0 Seconds
+PROGRESS:  0:00:00:08 (9): 0 Seconds
+PROGRESS:  11/28/2026 3:57:47 AM: Finished composition "A5_XMPCOMP3".
+
+
+PROGRESS:  11/28/2026 3:57:47 AM: Starting composition "A5_XMPCOMP3".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:09
+PROGRESS:  Duration: 0:00:00:10
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: H.264 - Match Render Settings - 15 Mbps
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out5\h_xmpF\m.mp4
+PROGRESS:  
+PROGRESS:  Warning: Output file will be resized from 63 x 64 (1.00 PAR) to 62 x 64 (1.00 PAR) to meet format constraints.
+PROGRESS:  
+PROGRESS:  Format: H.264
+PROGRESS:  Output Info: VBR, Target 15 Mbps
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: 48.000 kHz / 16 bit / Stereo
+PROGRESS:  Channels: 
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:0, B:0, R:1
+PROGRESS:  Final Size: 63 x 64
+PROGRESS:  Profile: Preserve RGB (disable color management conversions for this item)
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  0:00:00:02 (3): 0 Seconds
+PROGRESS:  0:00:00:03 (4): 0 Seconds
+PROGRESS:  0:00:00:04 (5): 0 Seconds
+PROGRESS:  0:00:00:05 (6): 0 Seconds
+PROGRESS:  0:00:00:06 (7): 0 Seconds
+PROGRESS:  0:00:00:07 (8): 0 Seconds
+PROGRESS:  0:00:00:08 (9): 0 Seconds
+PROGRESS:  11/28/2026 3:57:47 AM: Finished composition "A5_XMPCOMP3".
+
+
+PROGRESS:  11/28/2026 3:57:47 AM: Starting composition "A5_COMP3".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:09
+PROGRESS:  Duration: 0:00:00:10
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: H.264 - Match Render Settings - 15 Mbps
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out5\h_skip\m.mp4
+PROGRESS:  
+PROGRESS:  Warning: Output file will be resized from 63 x 64 (1.00 PAR) to 62 x 64 (1.00 PAR) to meet format constraints.
+PROGRESS:  
+PROGRESS:  Format: H.264
+PROGRESS:  Output Info: VBR, Target 15 Mbps
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: 48.000 kHz / 16 bit / Stereo
+PROGRESS:  Channels: 
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:0, B:0, R:1
+PROGRESS:  Final Size: 63 x 64
+PROGRESS:  Profile: Preserve RGB (disable color management conversions for this item)
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  0:00:00:02 (3): 0 Seconds
+PROGRESS:  0:00:00:03 (4): 0 Seconds
+PROGRESS:  0:00:00:04 (5): 0 Seconds
+PROGRESS:  0:00:00:05 (6): 0 Seconds
+PROGRESS:  0:00:00:06 (7): 0 Seconds
+PROGRESS:  0:00:00:07 (8): 0 Seconds
+PROGRESS:  0:00:00:08 (9): 0 Seconds
+PROGRESS:  11/28/2026 3:57:48 AM: Finished composition "A5_COMP3".
+
+
+PROGRESS:  11/28/2026 3:57:48 AM: Starting composition "A5_COMP3".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:09
+PROGRESS:  Duration: 0:00:00:10
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: H.264 - Match Render Settings - 15 Mbps
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out5\h_ctrl\m.mp4
+PROGRESS:  
+PROGRESS:  Warning: Output file will be resized from 63 x 64 (1.00 PAR) to 62 x 64 (1.00 PAR) to meet format constraints.
+PROGRESS:  
+PROGRESS:  Format: H.264
+PROGRESS:  Output Info: VBR, Target 15 Mbps
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: 48.000 kHz / 16 bit / Stereo
+PROGRESS:  Channels: 
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:0, B:0, R:1
+PROGRESS:  Final Size: 63 x 64
+PROGRESS:  Profile: Preserve RGB (disable color management conversions for this item)
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  0:00:00:02 (3): 0 Seconds
+PROGRESS:  0:00:00:03 (4): 0 Seconds
+PROGRESS:  0:00:00:04 (5): 0 Seconds
+PROGRESS:  0:00:00:05 (6): 0 Seconds
+PROGRESS:  0:00:00:06 (7): 0 Seconds
+PROGRESS:  0:00:00:07 (8): 0 Seconds
+PROGRESS:  0:00:00:08 (9): 0 Seconds
+PROGRESS:  0:00:00:09 (10): 0 Seconds
+PROGRESS:  11/28/2026 3:57:49 AM: Finished composition "A5_COMP3".
+
+
+PROGRESS:  Total Time Elapsed: 4 Seconds

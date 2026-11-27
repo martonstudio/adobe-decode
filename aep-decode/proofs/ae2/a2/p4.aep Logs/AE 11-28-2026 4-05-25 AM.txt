@@ -1,0 +1,12 @@
+Adobe After Effects v26.5.3 Windows 64 render log for project “p4.aep”
+
+Rendering started on 11/28/2026 at 4:05:25 AM
+
+  11/28/2026 4:05:26 AM: Starting composition “PNRP2”.
+
+  Render Settings: Current Settings  Quality: Current Settings  Resolution: Current Settings  Size: 64 x 64  Proxy Use: Current Settings  Effects: Current Settings  Disk Cache: Current Settings  Color Depth: Current Settings  Frame Blending: Current Settings  Field Render: Off  Pulldown: Off  Motion Blur: Current Settings     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:01  End: 0:00:00:01  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: Current Settings  Skip Existing Files: Off    Output Module: H.264 - Match Render Settings - 15 Mbps  Output To: C:\adobe_decode\run\ae2\a2\p4_PNRP2.mp4  Format: H.264  Output Info: VBR, Target 15 Mbps  Include: Project Link  Output Audio: On (if comp has audio)  Channels: RGB  Depth: Millions of Colors  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:01 (1): 0 Seconds  11/28/2026 4:05:26 AM: Finished composition “PNRP2”.
+
+
+  Total Time Elapsed: 1 Seconds
+Log closed on 11/28/2026 at 4:05:26 AM
+

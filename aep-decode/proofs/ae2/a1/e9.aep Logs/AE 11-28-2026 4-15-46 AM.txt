@@ -1,0 +1,16 @@
+Adobe After Effects v26.5.3 Windows 64 render log for project “e9.aep”
+
+Rendering started on 11/28/2026 at 4:15:46 AM
+
+  11/28/2026 4:15:47 AM: Starting composition “E9C”.
+
+  Render Settings: Current Settings  Quality: Current Settings  Resolution: Current Settings  Size: 128 x 128  Proxy Use: Current Settings  Effects: Current Settings  Disk Cache: Current Settings  Color Depth: Current Settings  Frame Blending: Current Settings  Field Render: Off  Pulldown: Off  Motion Blur: Current Settings     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:05  End: 0:00:00:05  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: Current Settings  Skip Existing Files: Off    Output Module: H.264 - Match Render Settings - 15 Mbps  Output To: C:\adobe_decode\run\ae2\a1\e9c.mp4  Format: H.264  Output Info: VBR, Target 15 Mbps  Include: Project Link  Output Audio: On (if comp has audio)  Channels: RGB  Depth: Millions of Colors  Color: Premultiplied  Resize: -  Crop: -  Final Size: 128 x 128  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: Unable to Render: File Not Found PXY  An unexpected error occurred while exporting a composition.
+
+Error Code: 1
+
+Please restart After Effects and retry the export.  11/28/2026 4:15:47 AM: Finished composition “E9C”.
+
+
+  Total Time Elapsed: 
+Log closed on 11/28/2026 at 4:15:47 AM
+

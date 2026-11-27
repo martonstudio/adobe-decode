@@ -1,0 +1,59 @@
+aerender version 26.5.3x9
+PROGRESS: Launching After Effects...
+WARNING:After Effects warning: Grouped_Message_{Rendering plug-ins were not found. The default rendering plug-in will be substituted.|||A rendering plug-in was not found. The default rendering plug-in will be substituted.###@0 missing plug-ins.}"Ray-traced 3D"
+PROGRESS: Adding specified comp to Render Queue
+PROGRESS:  11/28/2026 4:04:29 AM: Starting composition "RND2".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 32 x 32
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:01
+PROGRESS:  End: 0:00:00:01
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: H.264 - Match Render Settings - 15 Mbps
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a2\p3_RND2_Best.mp4
+PROGRESS:  Format: H.264
+PROGRESS:  Output Info: VBR, Target 15 Mbps
+PROGRESS:  Include: -
+PROGRESS:  Output Audio: On (if comp has audio)
+PROGRESS:  Channels: RGB
+PROGRESS:  Depth: Millions of Colors
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 32 x 32
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 1
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 4:04:29 AM: Finished composition "RND2".
+
+
+PROGRESS:  Total Time Elapsed: 
+WARNING:After Effects warning: logged one error - "error: Cinema 4D: Render Failed (5070  ::  0)"

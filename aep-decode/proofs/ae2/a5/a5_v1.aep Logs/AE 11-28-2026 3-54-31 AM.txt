@@ -1,0 +1,115 @@
+Adobe After Effects v26.5.3 Windows 64 render log for project “a5_v1.aep”
+
+Rendering started on 11/28/2026 at 3:54:31 AM
+
+  11/28/2026 3:54:31 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:10  End: 0:00:01:04  Duration: 0:00:00:20  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 10  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:33 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:33 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:01  Duration: 0:00:00:02  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:33 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:33 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Half  Size: 64 x 64 (32 x 32)  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 32 x 32  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:33 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:33 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Third  Size: 64 x 64 (22 x 22)  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 22 x 22  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:33 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:33 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:09  Duration: 0:00:00:10  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:34 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:34 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: T:8, L:4, B:0, R:0  Final Size: 60 x 56  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:34 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:34 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: T:0, L:0, B:16, R:0  Final Size: 64 x 48  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:34 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:34 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:01  Duration: 0:00:00:02  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 100  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:35 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:35 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None             Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: T:0, L:0, B:0, R:10  Final Size: 54 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:35 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:35 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:35 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:35 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: None           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:35 AM: Finished composition “A5_COMP”.
+
+
+  11/28/2026 3:54:35 AM: Starting composition “A5_COMP”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 64 x 64  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: TIFF Sequence with Alpha  Output To: \f_[#####].tif  Format: Photoshop Sequence  Output Info: -  Start Frame: 0  Output Audio: -  Channels: RGB + Alpha  Depth: Millions of Colors+  Color: Premultiplied  Resize: -  Crop: -  Final Size: 64 x 64  Profile: -  Embed Profile:      Post-Render Action: Import           After Effects error: render can't continue - out of disk space (26  ::  165)  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.  11/28/2026 3:54:35 AM: Finished composition “A5_COMP”.
+
+
+  Total Time Elapsed: 
+Log closed on 11/28/2026 at 3:54:35 AM
+

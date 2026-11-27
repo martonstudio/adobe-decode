@@ -1,0 +1,386 @@
+{
+ "probes": [
+  [
+   0,
+   "duplicate: effect(2).name.length*10 (Dup2=40)",
+   "FXD",
+   "L.effect(2).name.length*10"
+  ],
+  [
+   1,
+   "duplicate: effect(1).name.length*10 (Invert=60)",
+   "FXD",
+   "L.effect(1).name.length*10"
+  ],
+  [
+   2,
+   "duplicate control: effect(2) on single-effect layer (error sentinel 100)",
+   "FXC",
+   "L.effect(2).name.length*10"
+  ],
+  [
+   3,
+   "move_to: effect(1).name.length*10 (BBBBBB moved first = 60)",
+   "FXM",
+   "L.effect(1).name.length*10"
+  ],
+  [
+   4,
+   "move_to: effect(2).name.length*10 (AAA = 30)",
+   "FXM",
+   "L.effect(2).name.length*10"
+  ],
+  [
+   5,
+   "move_to control: effect(1).name.length*10 (AAA first = 30)",
+   "FXN",
+   "L.effect(1).name.length*10"
+  ],
+  [
+   6,
+   "separated: xPosition (40)",
+   "SEP",
+   "L.transform.xPosition"
+  ],
+  [
+   7,
+   "separated: yPosition (70)",
+   "SEP",
+   "L.transform.yPosition"
+  ],
+  [
+   8,
+   "separated: position[0] (40)",
+   "SEP",
+   "L.transform.position[0]"
+  ],
+  [
+   9,
+   "separated flag only: xPosition (30)",
+   "SEP2",
+   "L.transform.xPosition"
+  ],
+  [
+   10,
+   "not separated control: xPosition (error 100 if not available)",
+   "SEPC",
+   "L.transform.xPosition"
+  ],
+  [
+   11,
+   "not separated control: position[0] (30)",
+   "SEPC",
+   "L.transform.position[0]"
+  ],
+  [
+   12,
+   "expression_enabled False: opacity (static 20)",
+   "EXE0",
+   "L.transform.opacity"
+  ],
+  [
+   13,
+   "expression_enabled True: opacity (expr 55)",
+   "EXE1",
+   "L.transform.opacity"
+  ],
+  [
+   14,
+   "add_key: numKeys*10 (20)",
+   "AK",
+   "L.transform.opacity.numKeys*10"
+  ],
+  [
+   15,
+   "add_key: key(1).time*10 (10)",
+   "AK",
+   "L.transform.opacity.key(1).time*10"
+  ],
+  [
+   16,
+   "setValueAtKey: key(1).value (20)",
+   "AK",
+   "L.transform.opacity.key(1).value"
+  ],
+  [
+   17,
+   "setValueAtKey: key(2).value (80)",
+   "AK",
+   "L.transform.opacity.key(2).value"
+  ],
+  [
+   18,
+   "add_key: valueAtTime(2) (50)",
+   "AK",
+   "L.transform.opacity.valueAtTime(2)"
+  ],
+  [
+   19,
+   "remove_key: numKeys*10 (20)",
+   "RK",
+   "L.transform.opacity.numKeys*10"
+  ],
+  [
+   20,
+   "remove_key: key(2).value (70)",
+   "RK",
+   "L.transform.opacity.key(2).value"
+  ],
+  [
+   21,
+   "remove_key: valueAtTime(1) (40)",
+   "RK",
+   "L.transform.opacity.valueAtTime(1)"
+  ],
+  [
+   22,
+   "remove_key control: numKeys*10 (30)",
+   "RKC",
+   "L.transform.opacity.numKeys*10"
+  ],
+  [
+   23,
+   "remove_key control: valueAtTime(1) (90)",
+   "RKC",
+   "L.transform.opacity.valueAtTime(1)"
+  ],
+  [
+   24,
+   "set_values_at_times: numKeys*10 (30)",
+   "SV",
+   "L.transform.opacity.numKeys*10"
+  ],
+  [
+   25,
+   "set_values_at_times: key(2).value (60)",
+   "SV",
+   "L.transform.opacity.key(2).value"
+  ],
+  [
+   26,
+   "set_values_at_times: valueAtTime(1.5) (45)",
+   "SV",
+   "L.transform.opacity.valueAtTime(1.5)"
+  ],
+  [
+   27,
+   "PLIN: valueAtTime(0.5) x",
+   "PLIN",
+   "L.transform.position.valueAtTime(0.5)[0]"
+  ],
+  [
+   28,
+   "PLIN: valueAtTime(0.5) y",
+   "PLIN",
+   "L.transform.position.valueAtTime(0.5)[1]"
+  ],
+  [
+   29,
+   "PB0: valueAtTime(0.5) x",
+   "PB0",
+   "L.transform.position.valueAtTime(0.5)[0]"
+  ],
+  [
+   30,
+   "PB0: valueAtTime(0.5) y",
+   "PB0",
+   "L.transform.position.valueAtTime(0.5)[1]"
+  ],
+  [
+   31,
+   "PTAN: valueAtTime(0.5) x",
+   "PTAN",
+   "L.transform.position.valueAtTime(0.5)[0]"
+  ],
+  [
+   32,
+   "PTAN: valueAtTime(0.5) y",
+   "PTAN",
+   "L.transform.position.valueAtTime(0.5)[1]"
+  ],
+  [
+   33,
+   "PSAB: valueAtTime(0.5) x",
+   "PSAB",
+   "L.transform.position.valueAtTime(0.5)[0]"
+  ],
+  [
+   34,
+   "PSAB: valueAtTime(0.5) y",
+   "PSAB",
+   "L.transform.position.valueAtTime(0.5)[1]"
+  ],
+  [
+   35,
+   "PSC0: valueAtTime(0.75) x",
+   "PSC0",
+   "L.transform.position.valueAtTime(0.75)[0]"
+  ],
+  [
+   36,
+   "PSC0: valueAtTime(0.75) y",
+   "PSC0",
+   "L.transform.position.valueAtTime(0.75)[1]"
+  ],
+  [
+   37,
+   "PSC0: valueAtTime(1.25) x",
+   "PSC0",
+   "L.transform.position.valueAtTime(1.25)[0]"
+  ],
+  [
+   38,
+   "PSC0: valueAtTime(1.25) y",
+   "PSC0",
+   "L.transform.position.valueAtTime(1.25)[1]"
+  ],
+  [
+   39,
+   "PSC1: valueAtTime(0.75) x",
+   "PSC1",
+   "L.transform.position.valueAtTime(0.75)[0]"
+  ],
+  [
+   40,
+   "PSC1: valueAtTime(0.75) y",
+   "PSC1",
+   "L.transform.position.valueAtTime(0.75)[1]"
+  ],
+  [
+   41,
+   "PSC1: valueAtTime(1.25) x",
+   "PSC1",
+   "L.transform.position.valueAtTime(1.25)[0]"
+  ],
+  [
+   42,
+   "PSC1: valueAtTime(1.25) y",
+   "PSC1",
+   "L.transform.position.valueAtTime(1.25)[1]"
+  ],
+  [
+   43,
+   "RV0: key(2).time*20",
+   "RV0",
+   "L.transform.position.key(2).time*20"
+  ],
+  [
+   44,
+   "RV0: key(3).time*20",
+   "RV0",
+   "L.transform.position.key(3).time*20"
+  ],
+  [
+   45,
+   "RV1: key(2).time*20",
+   "RV1",
+   "L.transform.position.key(2).time*20"
+  ],
+  [
+   46,
+   "RV1: key(3).time*20",
+   "RV1",
+   "L.transform.position.key(3).time*20"
+  ],
+  [
+   47,
+   "TLIN: valueAtTime(0.5)",
+   "TLIN",
+   "L.transform.opacity.valueAtTime(0.5)"
+  ],
+  [
+   48,
+   "TLIN: valueAtTime(1.5)",
+   "TLIN",
+   "L.transform.opacity.valueAtTime(1.5)"
+  ],
+  [
+   49,
+   "TB0: valueAtTime(0.5)",
+   "TB0",
+   "L.transform.opacity.valueAtTime(0.5)"
+  ],
+  [
+   50,
+   "TB0: valueAtTime(1.5)",
+   "TB0",
+   "L.transform.opacity.valueAtTime(1.5)"
+  ],
+  [
+   51,
+   "TAB: valueAtTime(0.5)",
+   "TAB",
+   "L.transform.opacity.valueAtTime(0.5)"
+  ],
+  [
+   52,
+   "TAB: valueAtTime(1.5)",
+   "TAB",
+   "L.transform.opacity.valueAtTime(1.5)"
+  ],
+  [
+   53,
+   "TC0: velocityAtTime(0.995) in-speed",
+   "TC0",
+   "L.transform.opacity.velocityAtTime(0.995)"
+  ],
+  [
+   54,
+   "TC0: velocityAtTime(1.005) out-speed",
+   "TC0",
+   "L.transform.opacity.velocityAtTime(1.005)"
+  ],
+  [
+   55,
+   "TC1: velocityAtTime(0.995) in-speed",
+   "TC1",
+   "L.transform.opacity.velocityAtTime(0.995)"
+  ],
+  [
+   56,
+   "TC1: velocityAtTime(1.005) out-speed",
+   "TC1",
+   "L.transform.opacity.velocityAtTime(1.005)"
+  ],
+  [
+   57,
+   "dropdown: Menu value*10 (30)",
+   "DD",
+   "L.effect(\"DDX\")(1).value*10"
+  ],
+  [
+   58,
+   "dropdown: propertyParameters.length*10 (40 if readable)",
+   "DD",
+   "L.effect(\"DDX\")(1).propertyParameters.length*10"
+  ],
+  [
+   59,
+   "dropdown control (default items): Menu value*10 (3?)",
+   "DD2",
+   "L.effect(\"DDX\")(1).value*10"
+  ]
+ ],
+ "log": [
+  "('FXD effects', ['Invert', 'Dup2'])",
+  "('FXM before', ['AAA', 'BBBBBB'])",
+  "('FXM after', ['BBBBBB', 'AAA'])",
+  "('SEP', True, 'X Position', 40, 70)",
+  "('EXE0', False)",
+  "('EXE1', True)",
+  "('AK', 0, 1, [(1.0, 20.0), (3.0, 80.0)])",
+  "('RK', [(0.0, 10.0), (2.0, 70.0)])",
+  "('RKC', [(0.0, 10.0), (1.0, 90.0), (2.0, 70.0)])",
+  "('PTAN', [0, 40, 0], [-40, 0, 0])",
+  "('PSAB', True, True, [-13.333333333333332, -0.0, -0.0], [13.333333333333332, 0.0, 0.0])",
+  "('PSC0', False, [-20, 0, 0], [20, 30, 0])",
+  "('PSC1', True, [-20, 0, 0], [20, 30, 0])",
+  "('RV0', [(0.0, 10, False), (1.0, 20, False), (2.0, 90, False), (4.0, 100, False)])",
+  "('RV1', [(0.0, 10, False), (0.44443359375, 20, True), (3.55556640625, 90, True), (4.0, 100, False)])",
+  "('TAB', True, True, 50.0, 50.0)",
+  "('TC0', False, 10.0, 75.0, 90.0, 25.0)",
+  "('TC1', True, 10.0, 75.0, 10.0, 25.0)",
+  "('DD', ['Alpha', 'Bravo', 'Charlie', 'Delta'], 3, 4)",
+  "('DD2 control', ['Item 1', 'Item 2', 'Item 3'], 3, 3)"
+ ]
+}

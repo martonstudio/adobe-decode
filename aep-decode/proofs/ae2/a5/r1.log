@@ -1,0 +1,661 @@
+aerender version 26.5.3x9
+PROGRESS: Launching After Effects...
+WARNING:After Effects warning: The directory originally specified by an output module for this render item no longer exists.
+PROGRESS:  11/28/2026 3:54:31 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:10
+PROGRESS:  End: 0:00:01:04
+PROGRESS:  Duration: 0:00:00:20
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 10
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:33 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:33 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:01
+PROGRESS:  Duration: 0:00:00:02
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:33 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:33 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Half
+PROGRESS:  Size: 64 x 64 (32 x 32)
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 32 x 32
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:33 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:33 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Third
+PROGRESS:  Size: 64 x 64 (22 x 22)
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 22 x 22
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:33 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:33 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:09
+PROGRESS:  Duration: 0:00:00:10
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:34 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:34 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:8, L:4, B:0, R:0
+PROGRESS:  Final Size: 60 x 56
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:34 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:34 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:0, B:16, R:0
+PROGRESS:  Final Size: 64 x 48
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:34 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:34 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:01
+PROGRESS:  Duration: 0:00:00:02
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 100
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:35 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:35 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:0, B:0, R:10
+PROGRESS:  Final Size: 54 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:35 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:35 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:35 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:35 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:35 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:54:35 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: \f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: Import
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  An unexpected error occurred while exporting a composition.
+
+Error Code: 6662
+
+Please restart After Effects and retry the export.
+PROGRESS:  11/28/2026 3:54:35 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  Total Time Elapsed: 
+WARNING:After Effects warning: logged 12 errors, please check log.  First error was "error: render can't continue - out of disk space (26  ::  165)"

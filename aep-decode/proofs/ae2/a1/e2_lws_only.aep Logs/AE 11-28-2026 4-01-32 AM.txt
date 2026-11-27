@@ -1,0 +1,12 @@
+Adobe After Effects v26.5.3 Windows 64 render log for project “e2_lws_only.aep”
+
+Rendering started on 11/28/2026 at 4:01:32 AM
+
+  11/28/2026 4:01:32 AM: Starting composition “E2”.
+
+  Render Settings: Best Settings  Quality: Best  Resolution: Full  Size: 128 x 128  Proxy Use: Use No Proxies  Effects: Current Settings  Disk Cache: Read Only  Color Depth: Current Settings  Frame Blending: On for Checked Layers  Field Render: Off  Pulldown: Off  Motion Blur: On for Checked Layers     Solos: Current Settings     Time Span: Custom  Start: 0:00:00:00  End: 0:00:00:00  Duration: 0:00:00:01  Frame Rate: 25.00 (comp)  Guide Layers: All Off  Skip Existing Files: Off    Output Module: H.264 - Match Render Settings - 15 Mbps  Output To: C:\adobe_decode\run\ae2\a1\e2_lws_only.mp4  Format: H.264  Output Info: VBR, Target 15 Mbps  Include: Project Link  Output Audio: On (if comp has audio)  Channels: RGB  Depth: Millions of Colors  Color: Premultiplied  Resize: -  Crop: -  Final Size: 128 x 128  Profile: -  Embed Profile:      Post-Render Action: None             0:00:00:00 (1): 0 Seconds  11/28/2026 4:01:33 AM: Finished composition “E2”.
+
+
+  Total Time Elapsed: 1 Seconds
+Log closed on 11/28/2026 at 4:01:33 AM
+

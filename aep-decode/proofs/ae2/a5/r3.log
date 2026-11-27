@@ -1,0 +1,540 @@
+aerender version 26.5.3x9
+PROGRESS: Launching After Effects...
+PROGRESS:  11/28/2026 3:55:17 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:10
+PROGRESS:  End: 0:00:01:04
+PROGRESS:  Duration: 0:00:00:20
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\span\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 10
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:10 (1): 1 Seconds
+PROGRESS:  0:00:00:11 (2): 0 Seconds
+PROGRESS:  0:00:00:12 (3): 0 Seconds
+PROGRESS:  0:00:00:13 (4): 0 Seconds
+PROGRESS:  0:00:00:15 (6): 0 Seconds
+PROGRESS:  0:00:00:16 (7): 0 Seconds
+PROGRESS:  0:00:00:17 (8): 0 Seconds
+PROGRESS:  0:00:00:18 (9): 0 Seconds
+PROGRESS:  0:00:00:19 (10): 0 Seconds
+PROGRESS:  0:00:00:20 (11): 0 Seconds
+PROGRESS:  0:00:00:21 (12): 0 Seconds
+PROGRESS:  0:00:00:22 (13): 0 Seconds
+PROGRESS:  0:00:00:23 (14): 0 Seconds
+PROGRESS:  0:00:00:24 (15): 0 Seconds
+PROGRESS:  0:00:01:00 (16): 0 Seconds
+PROGRESS:  0:00:01:01 (17): 0 Seconds
+PROGRESS:  0:00:01:02 (18): 0 Seconds
+PROGRESS:  0:00:01:03 (19): 0 Seconds
+PROGRESS:  0:00:01:04 (20): 0 Seconds
+PROGRESS:  11/28/2026 3:55:19 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:19 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:10
+PROGRESS:  End: 0:00:01:04
+PROGRESS:  Duration: 0:00:00:20
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\dup\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 10
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:10 (1): 0 Seconds
+PROGRESS:  0:00:00:11 (2): 0 Seconds
+PROGRESS:  0:00:00:12 (3): 0 Seconds
+PROGRESS:  0:00:00:13 (4): 0 Seconds
+PROGRESS:  0:00:00:15 (6): 0 Seconds
+PROGRESS:  0:00:00:16 (7): 0 Seconds
+PROGRESS:  0:00:00:17 (8): 1 Seconds
+PROGRESS:  0:00:00:18 (9): 0 Seconds
+PROGRESS:  0:00:00:19 (10): 0 Seconds
+PROGRESS:  0:00:00:20 (11): 0 Seconds
+PROGRESS:  0:00:00:22 (13): 0 Seconds
+PROGRESS:  0:00:00:23 (14): 0 Seconds
+PROGRESS:  0:00:00:24 (15): 0 Seconds
+PROGRESS:  0:00:01:01 (17): 0 Seconds
+PROGRESS:  0:00:01:02 (18): 0 Seconds
+PROGRESS:  0:00:01:03 (19): 0 Seconds
+PROGRESS:  0:00:01:04 (20): 0 Seconds
+PROGRESS:  0:00:00:00 (1): -1 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  11/28/2026 3:55:20 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:20 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Half
+PROGRESS:  Size: 64 x 64 (32 x 32)
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\res\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 32 x 32
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:20 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:20 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Third
+PROGRESS:  Size: 64 x 64 (22 x 22)
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\res2\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 22 x 22
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:21 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:21 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:09
+PROGRESS:  Duration: 0:00:00:10
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\skip\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:01 (2): 0 Seconds
+PROGRESS:  0:00:00:02 (3): 0 Seconds
+PROGRESS:  0:00:00:03 (4): 0 Seconds
+PROGRESS:  0:00:00:04 (5): 0 Seconds
+PROGRESS:  0:00:00:05 (6): 0 Seconds
+PROGRESS:  0:00:00:06 (7): 0 Seconds
+PROGRESS:  0:00:00:07 (8): 0 Seconds
+PROGRESS:  0:00:00:08 (9): 0 Seconds
+PROGRESS:  0:00:00:09 (10): 0 Seconds
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:22 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:22 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\crop2\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: T:0, L:0, B:16, R:0
+PROGRESS:  Final Size: 64 x 48
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:22 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:22 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:01
+PROGRESS:  Duration: 0:00:00:02
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\start\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 100
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:22 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:22 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\omrem_a\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:23 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:23 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\xmp\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: None
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:23 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  11/28/2026 3:55:23 AM: Starting composition "A5_COMP".
+
+PROGRESS:  Render Settings: Best Settings
+PROGRESS:  Quality: Best
+PROGRESS:  Resolution: Full
+PROGRESS:  Size: 64 x 64
+PROGRESS:  Proxy Use: Use No Proxies
+PROGRESS:  Effects: Current Settings
+PROGRESS:  Disk Cache: Read Only
+PROGRESS:  Color Depth: Current Settings
+PROGRESS:  Frame Blending: On for Checked Layers
+PROGRESS:  Field Render: Off
+PROGRESS:  Pulldown: Off
+PROGRESS:  Motion Blur: On for Checked Layers
+PROGRESS:   
+PROGRESS:  Solos: Current Settings
+PROGRESS:   
+PROGRESS:  Time Span: Custom
+PROGRESS:  Start: 0:00:00:00
+PROGRESS:  End: 0:00:00:00
+PROGRESS:  Duration: 0:00:00:01
+PROGRESS:  Frame Rate: 25.00 (comp)
+PROGRESS:  Guide Layers: All Off
+PROGRESS:  Skip Existing Files: Off
+PROGRESS:  
+PROGRESS:  Output Module: TIFF Sequence with Alpha
+PROGRESS:  Output To: C:\adobe_decode\run\ae2\a5\out3\post\f_[#####].tif
+PROGRESS:  Format: Photoshop Sequence
+PROGRESS:  Output Info: -
+PROGRESS:  Start Frame: 0
+PROGRESS:  Output Audio: -
+PROGRESS:  Channels: RGB + Alpha
+PROGRESS:  Depth: Millions of Colors+
+PROGRESS:  Color: Premultiplied
+PROGRESS:  Resize: -
+PROGRESS:  Crop: -
+PROGRESS:  Final Size: 64 x 64
+PROGRESS:  Profile: -
+PROGRESS:  Embed Profile: 
+PROGRESS:   
+PROGRESS:  Post-Render Action: Import
+PROGRESS:   
+PROGRESS:   
+PROGRESS:   
+PROGRESS:  
+PROGRESS:  0:00:00:00 (1): 0 Seconds
+PROGRESS:  11/28/2026 3:55:23 AM: Finished composition "A5_COMP".
+
+
+PROGRESS:  Total Time Elapsed: 6 Seconds

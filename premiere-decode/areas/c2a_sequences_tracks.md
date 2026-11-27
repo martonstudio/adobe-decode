@@ -52,7 +52,7 @@ Capture = Premiere via MCP, saves before/after. "tool" = `python3 tools/c2a_sequ
 | pixel aspect ratio | c6 | MCP refuses ("Cannot set property videoPixelAspectRatio"); file field not captured. VideoClipTrackItem carries `PixelAspectRatio` `1,1` | none | not possible via MCP; unverified in file | |
 | field type | c5 | VideoTrackGroup FieldType | `set-field-type --value 0|1` | readback (F5) | |
 | audio sample rate | c7 | see table | `set-audio-rate --rate` | readback (F5: 44100) | |
-| audio channel type | not captured (MCP tool exists, not run) | | none | not done | |
+| audio channel type (set_sequence_audio_settings channel_type) | SA_a..d in tests/c5_audio | see areas/c5_audio.md: AudioMixTrack `ChannelType` + every track's Panner class swapped (mono StereoToMonoPanProcessor, 5.1 StereoTo51PanProcessor, multichannel StereoTo16ChannelPanProcessor) + new track IDs | none | captured, not scripted | SA_a0..SA_d1 |
 | display format | c4 | MZ.Sequence.VideoTimeDisplayFormat | `set-display --video --audio` | readback (F5: 104) | |
 | start timecode / zero point | c3 | MZ.ZeroPoint | `set-zero-point --seconds` | readback (F4: 3600 s read back as inPoint 3600) | |
 | sequence in / out | c1 | MZ.InPoint, MZ.OutPoint | `set-in-out --in --out | --clear` | reproduced; F4 wrote 1..4 s and the file re-saved by Premiere kept 254016000000 / 1016064000000 | |
@@ -68,8 +68,8 @@ Capture = Premiere via MCP, saves before/after. "tool" = `python3 tools/c2a_sequ
 | set_track_states solo | g6 | MCP: solo not supported (no API) | none | not possible | |
 | set_item_in_out / clear_item_in_out | g1, g2 | InPoint/OutPoint on the item's master Video/AudioClips | `set-item-in-out --item NAME --in --out | --clear` | readback for set (F6: get_project_item_info inPoint 1, outPoint 3); clear reproduced | F6_states_script |
 | set_source_in_out | g9 | MCP refused (no source loaded); source monitor state | none | not possible without a loaded source | |
-| nest_clips | MCP says unavailable | structure documented above (nested clip = clip of a sequence item) | none | not done | h1_nest |
-| unnest_sequence | not run | re-places clips (no new object kinds) | none | not done | |
+| nest_clips | MCP: unavailable on CEP. The nested clip is made by `add_to_timeline` of the inner sequence (name) into another sequence: N_2nest (clip pair video A + audio, node ids 000f4244/5) | structure documented above | none | not possible as a server call; the add-sequence-as-clip form captured | N_2nest |
+| unnest_sequence | sN step 9 | REFUSED by the server: "Legacy CEP cannot atomically unnest linked video and audio references. No clips were changed" (a nest holds linked video+audio; the refusal tripped the recovery flag) | none | not possible via the server for a linked nest; by file it would remove the nest clip pair and place the inner clips (unverified, not written) | |
 | create_sequence_checkpoint | not run | a `[checkpoint]` duplicate | `dup-seq --name "[checkpoint] X"` expected | unverified | |
 
 ## Rules and traps

@@ -323,6 +323,46 @@ def cmd_lognote(a):
     sys.exit('project item not found')
 
 
+def cmd_logfield(a):
+    """Other Log fields of a project item as children of its ClipLoggingInfo: --field TAG=TEXT (repeatable). Description goes
+    BEFORE <ClipName> (as Premiere writes it); every other tag goes right after <ClipName> (Log Note order)."""
+    t = load(a.IN)
+    for m in re.finditer(r'\n\t<ClipProjectItem ObjectUID="([^"]+)".*?\n\t</ClipProjectItem>', t, re.S):
+        nm = re.search(r'<Name>([^<]*)</Name>', m.group(0))
+        if a.item in (m.group(1), nm.group(1) if nm else None):
+            mc = re.search(r'<MasterClip ObjectURef="([^"]+)"', m.group(0)).group(1)
+            ms = uobj_span(t, mc); body = ms.group(0)
+            lid = re.search(r'<LoggingInfo ObjectRef="(\d+)"', body).group(1)
+            body = re.sub(r'(<MasterClipChangeVersion>)(\d+)(<)', lambda x: x.group(1) + str(int(x.group(2)) + 1) + x.group(3), body, count=1)
+            t = t[:ms.start()] + body + t[ms.end():]
+            c = obj_span(t, lid); b = c.group(0); props = []
+            for f in a.field:
+                tag, txt = f.split('=', 1)
+                if tag.startswith('Column.'):   # item property in ProjectItem/Node/Properties (like the colour label)
+                    props.append((tag, txt)); continue
+                esc = txt.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                if '<%s>' % tag in b:
+                    b = re.sub(r'<%s>[^<]*</%s>' % (tag, tag), lambda x: '<%s>%s</%s>' % (tag, esc, tag), b, count=1)
+                elif tag == 'Description':
+                    b = re.sub(r'(<ClipName>)', lambda x: '<Description>%s</Description>\n\t\t' % esc + x.group(1), b, count=1)
+                else:
+                    b = re.sub(r'(</ClipName>)', lambda x: x.group(1) + '\n\t\t<%s>%s</%s>' % (tag, esc, tag), b, count=1)
+            t = t[:c.start()] + b + t[c.end():]
+            for tag, txt in props:
+                esc = txt.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+                pm = re.search(r'\n\t<ClipProjectItem ObjectUID="%s".*?\n\t</ClipProjectItem>' % re.escape(m.group(1)), t, re.S)
+                pb = pm.group(0)
+                if '<%s>' % tag in pb:
+                    pb2 = re.sub(r'<%s>[^<]*</%s>' % (tag, tag), lambda x: '<%s>%s</%s>' % (tag, esc, tag), pb, count=1)
+                else:
+                    pb2 = pb.replace('</Properties>', '\t<%s>%s</%s>\n\t\t\t</Properties>' % (tag, esc, tag), 1)
+                t = t[:pm.start()] + pb2 + t[pm.end():]
+            assert check_refs(t) == 0
+            save(t, a.OUT)
+            print('fields %s on item %s (ClipLoggingInfo %s)' % (a.field, a.item, lid)); return
+    sys.exit('project item not found')
+
+
 def cmd_clip_label(a):
     """Colour label of ONE timeline use of a clip: asl.clip.label.name on the per-use VideoClip/AudioClip that the track
     item's SubClip points to (--track-item = ObjectID of the VideoClipTrackItem/AudioClipTrackItem, see `list`/the file).
@@ -361,6 +401,8 @@ def main():
     s.add_argument('--index', type=int, required=True); s.set_defaults(f=cmd_clip_label)
     s = sp.add_parser('log-note'); s.add_argument('IN'); s.add_argument('OUT'); s.add_argument('--item', required=True)
     s.add_argument('--text', required=True); s.set_defaults(f=cmd_lognote)
+    s = sp.add_parser('log-field'); s.add_argument('IN'); s.add_argument('OUT'); s.add_argument('--item', required=True)
+    s.add_argument('--field', action='append', required=True); s.set_defaults(f=cmd_logfield)
     a = p.parse_args(); a.f(a)
 
 

@@ -15,6 +15,7 @@ Operations (see areas/c2a_sequences_tracks.md for status of each):
     mute-track       --kind audio --track I --value 0|1      (AudioFader "Mute" param)
     hide-track       --kind video --track I --value 0|1      (VideoClipTrack/IsMuted = eye off)
     target-track     --kind K --track I --value 0|1          (MZ.TrackTargeted)
+    set-pixel-aspect --value N:D                              (VideoTrackGroup PixelAspectRatio; 40:33 = DV widescreen)
     set-in-out       [--in SEC] [--out SEC] | --clear        (Sequence MZ.InPoint / MZ.OutPoint, ticks)
     set-zero-point   --seconds S
     set-display      [--video CODE] [--audio CODE]
@@ -644,6 +645,24 @@ def op_set_item_in_out(doc, a):
 
 
 OPS['set-item-in-out'] = op_set_item_in_out
+
+
+def op_set_pixel_aspect(doc, a):
+    """sequence pixel aspect ratio: VideoTrackGroup/PixelAspectRatio `N,D` right after </TrackGroup>; 1:1 = element absent"""
+    seq = doc.seq(a.get('seq'))
+    gk = doc.group(seq, 'video')
+    n, d = [int(v) for v in a['value'].split(':')]
+
+    def f(b):
+        b = re.sub(r'\n\t*<PixelAspectRatio>[^<]*</PixelAspectRatio>', '', b)
+        if (n, d) != (1, 1):
+            b = b.replace('</TrackGroup>', '</TrackGroup>\n\t\t<PixelAspectRatio>%d,%d</PixelAspectRatio>' % (n, d), 1)
+        return b
+    doc.sub(gk, f)
+    return 'sequence PixelAspectRatio=%d,%d (1:1 = element absent)' % (n, d)
+
+
+OPS['set-pixel-aspect'] = op_set_pixel_aspect
 
 
 def parse(argv):

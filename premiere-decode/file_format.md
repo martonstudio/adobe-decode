@@ -106,7 +106,7 @@ Sequence project chain (one sequence = 62 objects when empty): ClipProjectItem -
 - Panner ids (`NextPannerID`, panner Component ID 4294967280...) are a per-sequence block: a duplicate takes the next lower block (42949672 79/78). The tool reproduces that; no effect on opening seen.
 - Premiere regenerates `PreviewFormatIdentifier` of the sequence on save; an unmatched value was accepted.
 - Shared Premiere: a timed-out or failed MCP call sets "recovery required" for ALL callers (`HOST_RECOVERY_REQUIRED`). Fix inside one session: `inspect_operation_recovery {backend: cep}` then `acknowledge_operation_recovery` with the returned revisions and `reviewed: true` (stale revisions are refused: do both calls in one server process, as `runspec.py` does).
-- `set_work_area` reports failure when the bar is off but writes the points; `set_sequence_pixel_aspect_ratio` and `set_track_states` solo are refused by the host.
+- `set_work_area` reports failure when the bar is off but writes the points; `set_sequence_pixel_aspect_ratio` and `set_track_states` solo are refused by the host (the pixel aspect ratio is written by file, see its row).
 
 ## Sequence audio settings and Bars and Tone (a4)
 
@@ -515,4 +515,4 @@ Loudness: `check` on a 15 s export gave integrated -30.5 LUFS, LRA 0.7, true pea
 |---|---|---|
 | export_as_fcp_xml + import_fcp_xml (mode new_project) | X_seq.xml (xmeml 4, duration 675 frames, 25 fps) read with `c6_export_more.py xml-summary`: video clips 0-75, 325-375, 425-675 frames, tone on 75-325 (audio exploded to mono tracks 2,3). Imported into new project X_imp.prproj: same sequence id/name, clips at 0-3 s, 13-15 s, 17-27 s on V1/A1 and tone 3-13 s on A2, identical to the source project's readback | readback (clip count and timings equal) |
 | export_omf | X_seq.omf 5.9 MB OMFI (Bento) with 8 encapsulated mono AIFC files (4 x 5.042 s, 4 x 10.042 s = source length + 1 frame) and omfLog (25 fps, ProTools offset 0). Premiere cannot import OMF | parsed only (`c6_export_more.py omf-summary`); region timings inside the OMF not decoded; not imported |
-| export_aaf | CEP backend has no AAF export; no export_aaf_uxp tool on this server | not possible (this host) |
+| export_aaf | CEP backend has no AAF export; the server refuses before Premiere (pr3 call quoted in the function table); no export_aaf_uxp tool on this server | not possible (this host) |

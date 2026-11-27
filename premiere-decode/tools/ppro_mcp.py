@@ -19,7 +19,58 @@ Environment:
 Needs: Premiere open with the server's connector panel installed (premiere-pro-mcp --install-cep),
 on the machine where the server runs. Telemetry stays off: POSTHOG_API_KEY is never passed on.
 """
-import json, os, queue, shlex, subprocess, sys, tempfile, threading, time
+import gzip, json, os, queue, re, shlex, subprocess, sys, tempfile, threading, time
+
+
+# Server tools that leave a recovery block on this host (refused or unknown outcome); see PLAN.md.
+DENY = {"close_project", "unnest_sequence", "trim_clip", "speed_change", "roll_edit", "slide_edit",
+        "slip_edit", "set_clip_speed_qe", "set_clip_pan"}
+
+
+def premiere_major():
+    """Major version of the running Premiere (2026 -> 26) from its install folder; None if unknown (not Windows)."""
+    if os.name != "nt":
+        return None
+    p = subprocess.run(["powershell", "-NoProfile", "-Command",
+                        "(Get-Process 'Adobe Premiere Pro' -ErrorAction SilentlyContinue | Select-Object -First 1).Path"],
+                       capture_output=True, text=True)
+    m = re.search(r"Premiere Pro (20\d\d)", p.stdout)
+    return int(m.group(1)) - 2000 if m else None
+
+
+def version_mismatch(path):
+    """Text of the problem, or '' when the file may be opened in the running Premiere."""
+    if not os.path.exists(path):
+        return f"{path} not found on this machine" if os.name == "nt" else ""   # from the Mac the file is remote
+    try:
+        with gzip.open(path, "rt", encoding="utf-8", errors="replace") as f:
+            head = f.read(400000)
+    except OSError as e:
+        return f"cannot read {path}: {e}"
+    m = re.search(r"<MZ\.BuildVersion\.Modified>(\d+)\.", head) or re.search(r"<MZ\.BuildVersion\.Created>(\d+)\.", head)
+    run = premiere_major()
+    if not m or run is None:
+        return "" if os.name != "nt" else ("Premiere is not running" if run is None else "")
+    if int(m.group(1)) != run:
+        return f"{os.path.basename(path)} was saved by Premiere {m.group(1)}.x but Premiere {run}.x is running (conversion dialog)"
+    return ""
+
+
+def pid_alive(pid):
+    if os.name == "nt":   # os.kill(pid, 0) would terminate the process on Windows
+        import ctypes
+        h = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(h, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(h)
+        return code.value == 259
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
 
 
 class Server:
@@ -82,7 +133,25 @@ class Server:
                 return out
 
     def call(self, tool, args, timeout=60):
-        """Returns (ok, result). result is the tool's structured content when it has one."""
+        """Returns (ok, result). result is the tool's structured content when it has one.
+        Guards: refuses the tools that leave the server blocked, refuses opening a project saved by another
+        Premiere version (the conversion dialog blocks the server), and checks the open project's path."""
+        if tool in DENY:
+            return False, {"error": f"refused by ppro_mcp.py: {tool} leaves the server blocked (PLAN.md rules)"}
+        if tool == "open_project":
+            bad = version_mismatch((args or {}).get("path", ""))
+            if bad:
+                return False, {"error": "refused by ppro_mcp.py: " + bad}
+        ok, body = self._call(tool, args, timeout)
+        if tool == "open_project" and ok:
+            want = os.path.normcase(os.path.normpath((args or {}).get("path", "")))
+            _, info = self._call("get_project_info", {}, 60)
+            got = (info.get("data") or {}).get("path") if isinstance(info, dict) else None
+            if not got or os.path.normcase(os.path.normpath(got)) != want:
+                return False, {"error": f"open_project: Premiere reports {got!r} as the active project, not the requested file"}
+        return ok, body
+
+    def _call(self, tool, args, timeout):
         msg = self.request("tools/call", {"name": tool, "arguments": args or {}}, timeout)
         if msg is None:
             return False, {"error": f"no answer within {timeout} s"}
@@ -117,7 +186,8 @@ class Lock:
             except FileExistsError:
                 try:
                     pid = int(open(os.path.join(self.path, "pid")).read())
-                    os.kill(pid, 0)
+                    if not pid_alive(pid):
+                        raise OSError
                 except (OSError, ValueError):
                     self._drop()
                     continue

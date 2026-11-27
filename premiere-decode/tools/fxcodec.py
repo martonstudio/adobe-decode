@@ -160,14 +160,15 @@ def read_fx(text_or_path, clip_id):
     for idx, cid, mn in clip_components(text, clip_id):
         cx = obj(text, cid).group(0)
         raw = get_blob(cx, store)
-        pl = paramlist(raw) if is_xml_blob(raw) else (bin_floats(raw) if raw and raw[2:8] == b'nafetS' else None)
+        factory = raw is not None and b'FactoryPreset' in raw and b'ParamList' not in raw   # blob without ParamList: effect keeps factory defaults
+        pl = None if factory else paramlist(raw) if is_xml_blob(raw) else (bin_floats(raw) if raw and raw[2:8] == b'nafetS' else None)
         ps = {}
         for i, pid, nm, cv in comp_params(text, cx):
             d = {'index': i, 'param_object': pid, 'current': cv}
             if pl is not None and 1 <= i <= len(pl):
                 d['blob'] = float(pl[i - 1])
             ps[nm or ('#%d' % i)] = d
-        res['%d:%s' % (idx, mn)] = {'component': cid, 'blob': 'xml' if (raw and is_xml_blob(raw)) else ('binary' if raw else None), 'params': ps}
+        res['%d:%s' % (idx, mn)] = {'component': cid, 'blob': 'factory' if factory else 'xml' if (raw and is_xml_blob(raw)) else ('binary' if raw else None), 'params': ps}
     return res
 
 # Linear unit ranges: norm = (raw - lo) / (hi - lo). Key = (first 8 chars of FilterMatchName, param name
@@ -424,6 +425,12 @@ def add_effect(text, item_id, ttext, tcomp_id, values=None, units=False, keep_ha
     """Append the effect `tcomp_id` of template project text `ttext` to the clip `item_id` of `text`.
     The new component gets new ObjectIDs, a free Component/ID in the chain and its OWN blob carrier
     under a fresh key (FactoryPreset blobs keep their content-exact key). Returns (text, component_id)."""
+    if chain_id is None:   # clip straight from Premiere: default chain (no <Components Version="1">) -> explicit Volume + Channel Volume first
+        _it = obj(text, item_id).group(0)
+        _cr = re.search(r'<Components ObjectRef="(\d+)"', _it)
+        if _cr and '<Components Version="1">' not in obj(text, _cr.group(1)).group(0):
+            import c5_audio
+            text, _ = c5_audio.materialize(text, item_id, ttext)
     cx, params = _template_component(ttext, tcomp_id)
     tstore = blob_store(ttext)
     nid = max_oid(text) + 1
@@ -845,6 +852,8 @@ def cli(argv):
         for k, v in read_fx(text, a.clip).items():
             print(k, 'component', v['component'], 'blob', v['blob'])
             mn = k.split(':', 1)[1]
+            if v['blob'] == 'factory':
+                print('   (FactoryPreset blob, no ParamList: effect has factory defaults)')
             for n, d in v['params'].items():
                 cur = d.get('blob', d['current'])
                 extra = ''

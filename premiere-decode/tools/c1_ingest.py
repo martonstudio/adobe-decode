@@ -292,6 +292,7 @@ def count_items(t, cont_uid):
 
 def append_obj(t, xml):
     i = t.rindex('</PremiereData>')
+    if not t[:i].endswith('\n'): xml = '\n' + xml   # other tools write the closing tag directly after the last object; objects must start at line start (check_refs, index)
     return t[:i] + xml + '\n' + t[i:]
 
 def parent_uid(t, a):

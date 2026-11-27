@@ -16,7 +16,7 @@ Seven of the eight area tools were run one after another on ONE Premiere-made pr
 The file opened with no "damaged project" refusal. Its 271 objects have no duplicate id and no reference without a target, apart from one entry in the Project's column list that Premiere's own files have too.
 
 Found while doing it:
-- `c9_video_effects.py motion` on a clip whose Motion was never touched fails ("has no effect 'AE.ADBE Motion'") unless `--seed` names a project in which Motion was edited once (`tests/c9_video_effects/m1.prproj`). The big effects seed does not serve for this.
-- `c1_ingest.py mkbin` refuses with "1 dangling refs" when it runs AFTER `c2a add-track` or `c5 add-fx` on the same file; it works when it runs first. Cause not found.
+- `c9_video_effects.py motion` on a clip whose Motion was never touched needs a seed in which Motion was edited once; the tool defaults to `seeds/c9_motion_seed.prproj` (the big effects seed does not serve for this).
+- `c1_ingest.py mkbin` after `c2a add-track` or `c5 add-fx`: works. Those tools end the file with `</PremiereData>` on the last object's line and `append_obj` now starts a new line; Premiere opened both cases and listed the bin.
 - `c6_export.py render` takes a bare file name for the output; a full local path is refused by Premiere before anything is exported.
 - Reads through the server answer for whichever sequence is active in Premiere. With several projects open, call `set_active_sequence` first or the answer is about another project.

@@ -84,3 +84,4 @@ Premiere 26.5.3 on Windows 10, 26 Nov 2026. Status words: `readback` = Premiere 
 - Not run: `consolidate_duplicates`, `import_sequences` (copies sequences between projects), `import_fcp_xml`, `import_ae_comps`, `scene_edit_detection` (timeline), `relink_media` / `consolidate_and_transfer` (forbidden).
 - Premiere-made image sequence with a different start number / frame rate option: only default (29.97 fps) captured.
 - `import_folder` as a bin hierarchy (UI "Import folder" creates a bin): the MCP tool imports flat.
+- FIXED (confirm by opening in Premiere): `c1_ingest.py` now starts an appended object on its own line, so `mkbin` and other c1 operations work after `c2a add-track` or `c5 add-fx`. Rule: every object must begin at line start (`\n\t<Tag`), or reference checks miss it.

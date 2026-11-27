@@ -8,7 +8,8 @@
               or a path of a local .epr (copied to the project's Windows folder first)
       Opens the project in Premiere (one caller at a time), exports the active sequence, copies the file to --local
       (default: ./ ), prints the local path. Needs local/win_env.sh settings (read automatically).
-  c6_export.py build SPEC.json OUT.epr        (see areas/c6_export.md)
+  c6_export.py build SPEC.json OUT.epr [--adobe-dir DIR]   (see areas/c6_export.md; base preset is read from the installed
+      Adobe app: --adobe-dir or env ADOBE_DECODE_ADOBE_DIR, else newest Media Encoder / Premiere Pro under /Applications or Program Files)
   c6_export.py check FILE SPEC.json
 """
 import json, os, subprocess, sys, tempfile, re, time
@@ -142,7 +143,63 @@ def cmd_batch(a):
 
 
 # ---------------------------------------------------------------- builder
-TPL = os.path.join(HERE, 'c6_export_templates')
+# Base preset per codec: (systempresets sub folder, file name) in the installed Adobe apps (identical layout on macOS and Windows).
+BASE_PRESET = {
+    'h264': ('4E49434B_48323634', 'High Quality 720 HD.epr'),
+    'hevc': ('4A454646_48455643', 'HD 720p.epr'),
+    'prores': ('3F3F3F3F_4D6F6F56', 'Apple ProRes 422 LT.epr'),
+    'dnxhr': ('4d584620_444d5846', 'DNxHR SQ 2K 25.epr'),
+    'wav': ('3F3F3F3F_57415645', 'Waveform Audio 48kHz 16-bit.epr'),
+    'aiff': ('3F3F3F3F_41494646', 'AIFF 48kHz.epr'),
+    'png': ('3F3F3F3F_504E4720', 'PNG Sequence (Match Source).epr'),
+    'tiff': ('3F3F3F3F_54494646', 'TIFF Sequence (Match Source).epr'),
+    'jpeg': ('3F3F3F3F_4A504547', 'JPEG Sequence (Match Source).epr'),
+}
+
+
+def _preset_roots(adobe_dir=None):
+    """systempresets folders to search, in order, plus the list of places looked at (for the error message)."""
+    import glob
+    looked, roots = [], []
+    given = adobe_dir or os.environ.get('ADOBE_DECODE_ADOBE_DIR')
+    if given:
+        g = os.path.expanduser(given)
+        looked.append(g + '  (--adobe-dir / ADOBE_DECODE_ADOBE_DIR)')
+        for pat in ('', 'MediaIO/systempresets', 'Contents/MediaIO/systempresets', '*.app/Contents/MediaIO/systempresets'):
+            roots += [d for d in glob.glob(os.path.join(g, pat)) if os.path.isdir(d)]
+        roots = [d for d in roots if os.path.basename(d) == 'systempresets'] or roots
+        return roots, looked
+    bases = ['/Applications']
+    for var in ('ProgramFiles', 'ProgramW6432'):
+        if os.environ.get(var):
+            bases.append(os.path.join(os.environ[var], 'Adobe'))
+    if os.name == 'nt' or len(bases) == 1:
+        bases.append(r'C:\Program Files\Adobe')
+    cands = []
+    for b in dict.fromkeys(bases):
+        for app in ('Adobe Media Encoder', 'Adobe Premiere Pro'):
+            pat = os.path.join(b, app + ' *')
+            looked.append(os.path.join(pat, '[<app>.app/Contents/]MediaIO', 'systempresets'))
+            for d in glob.glob(pat):
+                m = re.search(r'(\d{4})$', d)
+                for sp in (os.path.join(d, '*.app', 'Contents', 'MediaIO', 'systempresets'), os.path.join(d, 'MediaIO', 'systempresets')):
+                    for r in glob.glob(sp):
+                        cands.append((-(int(m.group(1)) if m else 0), app != 'Adobe Media Encoder', r))
+    return [c[2] for c in sorted(cands)], looked
+
+
+def find_base_preset(codec, adobe_dir=None):
+    sub, name = BASE_PRESET[codec]
+    roots, looked = _preset_roots(adobe_dir)
+    for r in roots:
+        f = os.path.join(r, sub, name)
+        if os.path.isfile(f):
+            return f
+    sys.exit('c6_export: base preset "%s/%s" for codec %s not found. Searched:\n  %s\nInstall Adobe Media Encoder or Premiere Pro, '
+             'or pass --adobe-dir DIR (an app folder, its MediaIO/systempresets folder, or a folder containing them).'
+             % (sub, name, codec, '\n  '.join(looked)))
+
+
 PRORES = {'proxy': 1634755439, 'lt': 1634755443, '422': 1634755438, 'hq': 1634755432, '4444': 1634743400}
 SAMPLE_TYPE = {'8': 0, '16': 1, '24': 2, '32': 3, 'float': 4, 'float32': 4}
 # (arbdata base64, checksum) pairs of ADBEVideoMatchSource copied from Adobe presets; the checksum function is unknown,
@@ -160,10 +217,11 @@ def set_match_source(text, arb):
     raise KeyError('no ADBEVideoMatchSource')
 
 
-def build(spec):
+def build(spec, adobe_dir=None):
     import uuid
     codec = spec['codec']
-    t = open(os.path.join(TPL, codec + '.epr'), newline='').read()
+    # Adobe's Windows files use CRLF, the macOS copies LF; always CRLF (the presets are used by Premiere on Windows)
+    t = open(find_base_preset(codec, adobe_dir), newline='').read().replace('\r\n', '\n').replace('\n', '\r\n')
     P = {}
     if 'width' in spec:
         P['ADBEVideoWidth'] = int(spec['width']); P['ADBEVideoHeight'] = int(spec['height'])
@@ -201,10 +259,13 @@ def build(spec):
 
 
 def cmd_build(a):
+    adobe_dir = None
+    if '--adobe-dir' in a:
+        i = a.index('--adobe-dir'); adobe_dir = a[i + 1]; a = a[:i] + a[i + 2:]
     spec = json.load(open(a[0])); out = a[1]
     if os.path.exists(out):
         sys.exit('refusing to overwrite ' + out)
-    t = build(spec)
+    t = build(spec, adobe_dir)
     open(out, 'w', newline='').write(t)
     print('wrote', out, '(%d bytes, %d params)' % (len(t), len(read_params(t))))
 

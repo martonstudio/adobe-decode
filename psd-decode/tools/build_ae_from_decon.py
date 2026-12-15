@@ -14,6 +14,11 @@ JUST = {"left": py_aep.ParagraphJustification.LEFT_JUSTIFY, "center": py_aep.Par
         "right": py_aep.ParagraphJustification.RIGHT_JUSTIFY}
 
 
+BASELINE = {"normal": py_aep.FontBaselineOption.FONT_NORMAL_BASELINE, "super": py_aep.FontBaselineOption.FONT_FAUXED_SUPERSCRIPT,
+            "sub": py_aep.FontBaselineOption.FONT_FAUXED_SUBSCRIPT}
+CAPS = {"normal": py_aep.FontCapsOption.FONT_NORMAL_CAPS, "small": py_aep.FontCapsOption.FONT_SMALL_CAPS, "all": py_aep.FontCapsOption.FONT_ALL_CAPS}
+
+
 def T(l): return l["ADBE Transform Group"]
 
 
@@ -22,6 +27,21 @@ def _finish(L, d):
     if d.get("opacity", 100) != 100: T(L)["ADBE Opacity"].value = d["opacity"]
     if not d.get("visible", True): L.enabled = False
     if d.get("blend", "NORMAL") not in ("NORMAL", "PASS_THROUGH"): print("   blend not applied:", d["name"], d["blend"])
+
+
+def _apply_runs(prop, d):
+    """Style runs of a text entry as character ranges (py_aep CharacterRange); needs the document re-read from the layer."""
+    doc = prop.value
+    for r in d["runs"]:
+        cr = doc.character_range(r["start"], r["end"])
+        if "font" in r: cr.font = r["font"]
+        if "size" in r: cr.font_size = r["size"]
+        if "tracking" in r: cr.tracking = r["tracking"]
+        if "baseline_shift" in r: cr.baseline_shift = r["baseline_shift"]
+        if "color" in r: cr.apply_fill = True; cr.fill_color = r["color"]
+        if "baseline" in r: cr.font_baseline_option = BASELINE[r["baseline"]]
+        if "caps" in r: cr.font_caps_option = CAPS[r["caps"]]
+    prop.value = doc
 
 
 def build(p, dec, name, fps=25.0, dur=10.0, folder=None, images="png", manifest="layers.json"):
@@ -59,6 +79,7 @@ def build(p, dec, name, fps=25.0, dur=10.0, folder=None, images="png", manifest=
             else:
                 pos = d["anchor"]
             prop.value = doc
+            if d.get("runs"): _apply_runs(prop, d)
             T(L)["ADBE Position"].value = [pos[0], pos[1], 0]
             if d.get("rotation"): T(L)["ADBE Rotate Z"].value = d["rotation"]
             _finish(L, d)

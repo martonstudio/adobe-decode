@@ -127,11 +127,33 @@ def ps_shape(l, path, f, W, H):
 JUST = {0: "left", 1: "right", 2: "center"}
 
 
+def text_runs(ed, rd, fonts, runs, base, text, sy):
+    """Per-run character styles as [{start, end, ...}] in UTF-16 units of `text`; only attributes that differ from the first run
+    are listed. Photoshop FontBaseline 1/2 = super/subscript, FontCaps 1/2 = small/all caps. Returns [] when no run differs."""
+    n = len(text.encode("utf-16-le")) // 2
+    out, pos = [], 0
+    for ln, r in zip(ed["StyleRun"]["RunLengthArray"], runs):
+        a, b = pos, min(pos + int(ln), n); pos += int(ln)
+        if a >= b: continue
+        sd = r["StyleSheet"]["StyleSheetData"]; e = {"start": a, "end": b}
+        g = lambda k, dflt: sd.get(k, base.get(k, dflt))
+        if g("Font", 0) != base.get("Font", 0): e["font"] = fonts[g("Font", 0)]
+        if g("FontSize", 12) != base.get("FontSize", 12): e["size"] = round(g("FontSize", 12) * sy, 4)
+        if g("Tracking", 0) != base.get("Tracking", 0): e["tracking"] = g("Tracking", 0)
+        if g("BaselineShift", 0) != base.get("BaselineShift", 0): e["baseline_shift"] = round(g("BaselineShift", 0) * sy, 4)
+        if g("FontBaseline", 0) != base.get("FontBaseline", 0): e["baseline"] = {0: "normal", 1: "super", 2: "sub"}.get(g("FontBaseline", 0), "normal")
+        if g("FontCaps", 0) != base.get("FontCaps", 0): e["caps"] = {0: "normal", 1: "small", 2: "all"}.get(g("FontCaps", 0), "normal")
+        c0 = base.get("FillColor", {"Values": [1, 0, 0, 0]})["Values"]; c = g("FillColor", None)
+        c = c["Values"] if c else c0
+        if list(c) != list(c0): e["color"] = [c[1], c[2], c[3]]
+        out.append(e)
+    return out if any(len(e) > 2 for e in out) else []
+
+
 def add_text(l, path, f):
     ed, rd = l.engine_dict, l.resource_dict
     fonts = [plain(x["Name"]) for x in rd["FontSet"]]
     runs = ed["StyleRun"]["RunArray"]
-    if len(runs) > 1: notes.append(f"{path}: {len(runs)} style runs, only the first is applied")
     sd = runs[0]["StyleSheet"]["StyleSheetData"]
     xx, xy, yx, yy, tx, ty = l.transform
     tf = lambda x, y: f(xx * x + yx * y + tx, xy * x + yy * y + ty)
@@ -145,6 +167,9 @@ def add_text(l, path, f):
              color=[col[1], col[2], col[3]], justify=JUST.get(para.get("Justification", 0), "left"),
              horizontal_scale=round(sx / sy * 100, 3) if abs(sx - sy) > 1e-6 else 100, rotation=round(rot, 4),
              anchor=tf(0, 0))
+    if len(runs) > 1:
+        r = text_runs(ed, rd, fonts, runs, sd, d["text"], sy)
+        if r: d["runs"] = r
     if shape["ShapeType"] == 1:
         bb = shape["Cookie"]["Photoshop"]["BoxBounds"]   # [left, top, right, bottom] in text space
         d["box"] = {"top_left": tf(bb[0], bb[1]), "size": [(bb[2] - bb[0]) * sx, (bb[3] - bb[1]) * sy]}

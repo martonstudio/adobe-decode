@@ -5,14 +5,16 @@
 #   layers.json           bottom-to-top list: image / shape / text, all in document pixels
 # Smart objects are opened up: .ai/.pdf -> vector paths, .psb -> recurse, .png/.jpg -> image.
 # usage: uv run --with psd-tools --with pymupdf --with pillow deconstruct_psd.py in.psd out_dir
+from collections import Counter
 import io, json, math, os, re, sys
+from collections import Counter
 import pymupdf
 from PIL import Image
 from psd_tools import PSDImage
 from psd_tools.api.layers import PixelLayer
 
-SRC, OUT = sys.argv[1], sys.argv[2]
-os.makedirs(f"{OUT}/png", exist_ok=True); os.makedirs(f"{OUT}/psd", exist_ok=True)
+# Importable: bake_element.py reuses add_text() and common(); set OUT, and read/clear `layers` and `notes`.
+SRC = OUT = None
 layers, notes, used = [], [], set()
 
 
@@ -187,13 +189,19 @@ def plain(o):
     raise TypeError(type(o))
 
 
-psd = PSDImage.open(SRC)
-for l in psd.descendants():
-    if l.has_mask() or l.clipping or (l.has_effects() and any(e.enabled for e in l.effects)):
-        notes.append(f"{l.name}: mask/clipping/effects present, not reproduced")
-walk(psd, ident, psd.width, psd.height, "")
-json.dump({"source": os.path.basename(SRC), "width": psd.width, "height": psd.height, "layers": layers, "notes": notes},
-          open(f"{OUT}/layers.json", "w"), indent=1, default=plain)
-from collections import Counter
-print(Counter(d["type"] for d in layers), "layers;", len(notes), "notes")
-for n in notes: print("  note:", n)
+def main():
+    global SRC, OUT
+    SRC, OUT = sys.argv[1], sys.argv[2]
+    os.makedirs(f"{OUT}/png", exist_ok=True); os.makedirs(f"{OUT}/psd", exist_ok=True)
+    psd = PSDImage.open(SRC)
+    for l in psd.descendants():
+        if l.has_mask() or l.clipping or (l.has_effects() and any(e.enabled for e in l.effects)):
+            notes.append(f"{l.name}: mask/clipping/effects present, not reproduced")
+    walk(psd, ident, psd.width, psd.height, "")
+    json.dump({"source": os.path.basename(SRC), "width": psd.width, "height": psd.height, "layers": layers, "notes": notes},
+              open(f"{OUT}/layers.json", "w"), indent=1, default=plain)
+    print(Counter(d["type"] for d in layers), "layers;", len(notes), "notes")
+    for n in notes: print("  note:", n)
+
+
+if __name__ == "__main__": main()

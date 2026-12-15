@@ -4,7 +4,8 @@ Take designer PSDs (artboards, smart objects) apart into a folder of PNGs plus a
 
 - `tools/split_artboards.jsx`: Photoshop step, one layered PSD + reference PNG per artboard.
 - `tools/deconstruct_psd.py`: PSD -> folder (`png/`, `layers.json`, notes on anything not reproduced).
-- `tools/build_ae_from_decon.py`: folder -> AE comp (new project or inside an existing one).
+- `tools/bake_element.py`: chosen layers/groups -> one cropped PNG each with masks, clipping, blend modes and effects applied, plus `baked.json`; type layers can stay editable text.
+- `tools/build_ae_from_decon.py`: folder -> AE comp (new project or inside an existing one); `--manifest baked.json` builds the baked route, one image layer per element.
 - `tools/frame_diff.py`: reference vs render: PSNR, worst tiles, diff image.
 
 Details, verified behaviour and known gaps: `AGENTS.md`.

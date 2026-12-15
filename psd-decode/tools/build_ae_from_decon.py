@@ -1,6 +1,7 @@
 # Build an After Effects comp from a deconstructed PSD folder (layers.json): shapes -> shape layers,
 # text -> text layers, images -> PNG footage (with aep-decode fix_png) or one-layer PSD copies.
 # CLI (new project):  uv run --with "py-aep @ git+...@e12a451" build_ae_from_decon.py <decon_dir> <comp_name> <out.aep> [fps] [duration]
+# Baked route (bake_element.py): add  --manifest baked.json  to build one image layer per element (plus editable text).
 # In a script:        from build_ae_from_decon import build; comp = build(project, decon_dir, name, fps, dur, folder=None)
 import json, math, os, sys
 import py_aep
@@ -23,8 +24,8 @@ def _finish(L, d):
     if d.get("blend", "NORMAL") not in ("NORMAL", "PASS_THROUGH"): print("   blend not applied:", d["name"], d["blend"])
 
 
-def build(p, dec, name, fps=25.0, dur=10.0, folder=None, images="png"):
-    spec = json.load(open(f"{dec}/layers.json"))
+def build(p, dec, name, fps=25.0, dur=10.0, folder=None, images="png", manifest="layers.json"):
+    spec = json.load(open(f"{dec}/{manifest}"))
     parent = folder or p.root_folder
     comp = parent.add_comp(name, spec["width"], spec["height"], 1.0, dur, fps)
     for d in spec["layers"]:                       # bottom to top; each add lands on top
@@ -84,9 +85,11 @@ def build(p, dec, name, fps=25.0, dur=10.0, folder=None, images="png"):
 
 
 if __name__ == "__main__":
-    DEC, NAME, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-    FPS = float(sys.argv[4]) if len(sys.argv) > 4 else 25.0
-    DUR = float(sys.argv[5]) if len(sys.argv) > 5 else 10.0
+    a = sys.argv[1:]; man = "layers.json"
+    if "--manifest" in a: i = a.index("--manifest"); man = a[i + 1]; del a[i:i + 2]
+    DEC, NAME, OUT = a[0], a[1], a[2]
+    FPS = float(a[3]) if len(a) > 3 else 25.0
+    DUR = float(a[4]) if len(a) > 4 else 10.0
     app = py_aep.new("26.0x67")
-    comp = build(app.project, DEC, NAME, FPS, DUR)
+    comp = build(app.project, DEC, NAME, FPS, DUR, manifest=man)
     print("layers", len(comp.layers)); app.project.save(OUT); print("saved", OUT)
